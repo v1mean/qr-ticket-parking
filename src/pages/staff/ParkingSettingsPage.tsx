@@ -378,8 +378,8 @@ export function ParkingSettingsPage() {
         </Card>
       )}
 
-      {/* Tab Navigation Bar — Segmented Notion Pill Bar */}
-      <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-lg bg-surface border border-hairline shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      {/* Tab Navigation Bar — Horizontally Scrollable Pill Bar on Mobile */}
+      <div className="flex w-full overflow-x-auto no-scrollbar sm:inline-flex sm:w-auto gap-1.5 p-1 rounded-lg bg-surface border border-hairline shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -389,13 +389,13 @@ export function ParkingSettingsPage() {
               type="button"
               onClick={() => handleTabChange(tab.id)}
               className={cn(
-                'inline-flex items-center gap-2 px-md py-2 rounded-md text-body-sm font-semibold transition-all duration-150',
+                'inline-flex items-center gap-2 px-md py-2.5 sm:py-2 rounded-md text-caption sm:text-body-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-150',
                 isActive
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-ink-secondary hover:bg-canvas-soft hover:text-ink'
               )}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4 shrink-0" />
               <span>{tab.label}</span>
             </button>
           );

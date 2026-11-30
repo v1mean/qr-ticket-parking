@@ -174,88 +174,88 @@ export function StaffDashboardPage() {
         </div>
       )}
 
-      {/* 5 Core KPI Metric Cards with Notion Multi-Color Sticker Palette */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
-        <Card variant="interactive" className="p-md space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-eyebrow uppercase text-ink-muted">
+      {/* 5 Core KPI Metric Cards — Compact 2-Column Bento Grid on Mobile, 5-Column on Desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-sm sm:gap-md">
+        <Card variant="interactive" className="p-sm sm:p-md space-y-2.5 sm:space-y-3">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] sm:text-eyebrow uppercase text-ink-muted leading-tight">
               {t('dashboardOverview.metrics.currentlyParked')}
             </span>
-            <div className="h-9 w-9 rounded-md sticker-blue flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-md sticker-blue flex items-center justify-center shrink-0">
               <Car className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-heading-1 text-ink leading-none">
+          <p className="text-heading-2 sm:text-heading-1 text-ink leading-none">
             {summary.currentlyParkedCount}
           </p>
         </Card>
 
-        <Card variant="interactive" className="p-md space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-eyebrow uppercase text-ink-muted">
+        <Card variant="interactive" className="p-sm sm:p-md space-y-2.5 sm:space-y-3">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] sm:text-eyebrow uppercase text-ink-muted leading-tight">
               {t('dashboardOverview.metrics.entriesToday')}
             </span>
-            <div className="h-9 w-9 rounded-md sticker-green flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-md sticker-green flex items-center justify-center shrink-0">
               <LogIn className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-heading-1 text-ink leading-none">
+          <p className="text-heading-2 sm:text-heading-1 text-ink leading-none">
             {summary.entriesTodayCount}
           </p>
         </Card>
 
-        <Card variant="interactive" className="p-md space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-eyebrow uppercase text-ink-muted">
+        <Card variant="interactive" className="p-sm sm:p-md space-y-2.5 sm:space-y-3">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] sm:text-eyebrow uppercase text-ink-muted leading-tight">
               {t('dashboardOverview.metrics.exitsToday')}
             </span>
-            <div className="h-9 w-9 rounded-md sticker-purple flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-md sticker-purple flex items-center justify-center shrink-0">
               <LogOut className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-heading-1 text-ink leading-none">
+          <p className="text-heading-2 sm:text-heading-1 text-ink leading-none">
             {summary.exitsTodayCount}
           </p>
         </Card>
 
-        <Card variant="interactive" className="p-md space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-eyebrow uppercase text-ink-muted">
+        <Card variant="interactive" className="p-sm sm:p-md space-y-2.5 sm:space-y-3">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] sm:text-eyebrow uppercase text-ink-muted leading-tight">
               {t('dashboardOverview.metrics.pendingRequests')}
             </span>
-            <div className="h-9 w-9 rounded-md sticker-orange flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-md sticker-orange flex items-center justify-center shrink-0">
               <BellRing className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-heading-1 text-ink leading-none">
+          <p className="text-heading-2 sm:text-heading-1 text-ink leading-none">
             {summary.pendingRequestsCount}
           </p>
         </Card>
 
-        <Card variant="interactive" className="p-md space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-eyebrow uppercase text-ink-muted">
+        <Card variant="interactive" className="col-span-2 lg:col-span-1 p-sm sm:p-md space-y-2.5 sm:space-y-3">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] sm:text-eyebrow uppercase text-ink-muted leading-tight">
               {t('dashboardOverview.metrics.todayRevenue')}
             </span>
-            <div className="h-9 w-9 rounded-md sticker-teal flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-md sticker-teal flex items-center justify-center shrink-0">
               <DollarSign className="h-4 w-4" />
             </div>
           </div>
-          <p className="text-heading-1 text-ink leading-none">
+          <p className="text-heading-2 sm:text-heading-1 text-ink leading-none">
             ${summary.todayRevenueUsd.toFixed(2)}
           </p>
         </Card>
       </div>
 
-      {/* Recent Parking Activity Table — DESIGN-notion.md ex-data-table-cell */}
+      {/* Recent Parking Activity — Mobile Card List (< md) & Desktop Table (>= md) */}
       <Card variant="elevated" className="p-0 overflow-hidden">
-        <div className="p-lg border-b border-hairline flex items-center justify-between bg-surface">
-          <h2 className="text-heading-3 text-ink">
+        <div className="p-md sm:p-lg border-b border-hairline flex items-center justify-between bg-surface">
+          <h2 className="text-title sm:text-heading-3 text-ink">
             {t('dashboardOverview.recentActivityTitle')}
           </h2>
           <Link
             to="/dashboard/history"
-            className="text-caption font-semibold text-primary hover:underline inline-flex items-center gap-1"
+            className="text-caption font-semibold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
           >
             {t('nav.history')}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -272,93 +272,158 @@ export function StaffDashboardPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-canvas-soft border-b border-hairline text-eyebrow uppercase text-ink-muted">
-                  <th className="py-sm px-md">
-                    {t('dashboardOverview.columns.code')}
-                  </th>
-                  <th className="py-sm px-md">
-                    {t('dashboardOverview.columns.vehicle')}
-                  </th>
-                  <th className="py-sm px-md">
-                    {t('dashboardOverview.columns.location')}
-                  </th>
-                  <th className="py-sm px-md">
-                    {t('dashboardOverview.columns.entryTime')}
-                  </th>
-                  <th className="py-sm px-md">
-                    {t('dashboardOverview.columns.status')}
-                  </th>
-                  <th className="py-sm px-md text-right">
-                    {t('dashboardOverview.columns.receipt')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-hairline text-body-sm">
-                {summary.recentSessions.map((session) => (
-                  <tr
-                    key={session.id}
-                    className="bg-surface hover:bg-canvas-soft/60 transition-colors"
-                  >
-                    <td className="py-sm px-md">
-                      <span className="inline-flex px-2.5 py-0.5 rounded-md bg-canvas-soft border border-hairline font-mono font-bold text-ink tracking-widest">
+          <>
+            {/* Mobile Card List (Zero Horizontal Scroll) */}
+            <div className="md:hidden divide-y divide-hairline">
+              {summary.recentSessions.map((session) => (
+                <div key={session.id} className="p-md space-y-2.5 bg-surface">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`h-8 w-8 rounded-md inline-flex items-center justify-center shrink-0 ${
+                          session.vehicle_type === 'motorcycle'
+                            ? 'sticker-teal'
+                            : 'sticker-blue'
+                        }`}
+                      >
+                        {session.vehicle_type === 'motorcycle' ? (
+                          <Bike className="h-4 w-4" />
+                        ) : (
+                          <Car className="h-4 w-4" />
+                        )}
+                      </span>
+                      <span className="inline-flex px-2.5 py-0.5 rounded-md bg-canvas-soft border border-hairline font-mono font-bold text-ink tracking-widest text-body-sm">
                         {session.parking_code}
                       </span>
-                    </td>
-                    <td className="py-sm px-md">
-                      <span className="inline-flex items-center gap-2">
-                        <span
-                          className={`h-7 w-7 rounded-md inline-flex items-center justify-center ${
-                            session.vehicle_type === 'motorcycle'
-                              ? 'sticker-teal'
-                              : 'sticker-blue'
-                          }`}
-                        >
-                          {session.vehicle_type === 'motorcycle' ? (
-                            <Bike className="h-3.5 w-3.5" />
-                          ) : (
-                            <Car className="h-3.5 w-3.5" />
-                          )}
-                        </span>
-                        <span className="font-medium text-ink">
-                          {t(`common.vehicles.${session.vehicle_type}`)}
-                        </span>
-                      </span>
-                    </td>
-                    <td className="py-sm px-md text-ink-secondary">
-                      {session.location_name}
-                    </td>
-                    <td className="py-sm px-md text-ink-muted text-caption">
-                      {new Date(session.entry_time).toLocaleString()}
-                    </td>
-                    <td className="py-sm px-md">
-                      <Badge
-                        variant={
-                          session.status === 'active' ? 'active' : 'completed'
-                        }
-                      >
-                        {t(`common.status.${session.status}`)}
-                      </Badge>
-                    </td>
-                    <td className="py-sm px-md text-right">
-                      <Link
-                        to={`/receipt/${session.receipt_token}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <Button type="button" variant="utility" size="sm">
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          {t('dashboardOverview.viewReceiptLink')}
-                        </Button>
-                      </Link>
-                    </td>
+                    </div>
+                    <Badge
+                      variant={
+                        session.status === 'active' ? 'active' : 'completed'
+                      }
+                    >
+                      {t(`common.status.${session.status}`)}
+                    </Badge>
+                  </div>
+
+                  <div className="flex items-center justify-between text-caption text-ink-muted">
+                    <span className="truncate">{session.location_name}</span>
+                    <span className="shrink-0">
+                      {new Date(session.entry_time).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+
+                  <Link
+                    to={`/receipt/${session.receipt_token}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block"
+                  >
+                    <Button
+                      type="button"
+                      variant="utility"
+                      size="sm"
+                      className="w-full min-h-[40px]"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      {t('dashboardOverview.viewReceiptLink')}
+                    </Button>
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Data Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-canvas-soft border-b border-hairline text-eyebrow uppercase text-ink-muted">
+                    <th className="py-sm px-md">
+                      {t('dashboardOverview.columns.code')}
+                    </th>
+                    <th className="py-sm px-md">
+                      {t('dashboardOverview.columns.vehicle')}
+                    </th>
+                    <th className="py-sm px-md">
+                      {t('dashboardOverview.columns.location')}
+                    </th>
+                    <th className="py-sm px-md">
+                      {t('dashboardOverview.columns.entryTime')}
+                    </th>
+                    <th className="py-sm px-md">
+                      {t('dashboardOverview.columns.status')}
+                    </th>
+                    <th className="py-sm px-md text-right">
+                      {t('dashboardOverview.columns.receipt')}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-hairline text-body-sm">
+                  {summary.recentSessions.map((session) => (
+                    <tr
+                      key={session.id}
+                      className="bg-surface hover:bg-canvas-soft/60 transition-colors"
+                    >
+                      <td className="py-sm px-md">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-md bg-canvas-soft border border-hairline font-mono font-bold text-ink tracking-widest">
+                          {session.parking_code}
+                        </span>
+                      </td>
+                      <td className="py-sm px-md">
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            className={`h-7 w-7 rounded-md inline-flex items-center justify-center ${
+                              session.vehicle_type === 'motorcycle'
+                                ? 'sticker-teal'
+                                : 'sticker-blue'
+                            }`}
+                          >
+                            {session.vehicle_type === 'motorcycle' ? (
+                              <Bike className="h-3.5 w-3.5" />
+                            ) : (
+                              <Car className="h-3.5 w-3.5" />
+                            )}
+                          </span>
+                          <span className="font-medium text-ink">
+                            {t(`common.vehicles.${session.vehicle_type}`)}
+                          </span>
+                        </span>
+                      </td>
+                      <td className="py-sm px-md text-ink-secondary">
+                        {session.location_name}
+                      </td>
+                      <td className="py-sm px-md text-ink-muted text-caption">
+                        {new Date(session.entry_time).toLocaleString()}
+                      </td>
+                      <td className="py-sm px-md">
+                        <Badge
+                          variant={
+                            session.status === 'active' ? 'active' : 'completed'
+                          }
+                        >
+                          {t(`common.status.${session.status}`)}
+                        </Badge>
+                      </td>
+                      <td className="py-sm px-md text-right">
+                        <Link
+                          to={`/receipt/${session.receipt_token}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <Button type="button" variant="utility" size="sm">
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            {t('dashboardOverview.viewReceiptLink')}
+                          </Button>
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
     </div>

@@ -29,12 +29,36 @@
 
   body {
     min-height: 100vh;
+    min-height: 100dvh;
     background-color: #f6f5f4;
     color: rgba(0, 0, 0, 0.95);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    touch-action: manipulation;
   }
 }
 
 @layer utilities {
+  /* Safe-area spacing for iPhone home indicator / notched mobile screens */
+  .pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
   /* Subtle warm Notion dot-paper canvas */
   .bg-notion-dots {
     background-color: #f6f5f4;

@@ -214,7 +214,7 @@ export function CheckoutPage() {
       </div>
 
       {/* Mode Switcher: 6-Digit Code Lookup vs Lost Ticket Recovery */}
-      <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-lg bg-surface border border-hairline shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <div className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto gap-1.5 p-1 rounded-lg bg-surface border border-hairline shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <button
           type="button"
           onClick={() => {
@@ -222,14 +222,14 @@ export function CheckoutPage() {
             setSelectedItem(null);
           }}
           className={cn(
-            'inline-flex items-center gap-2 px-md py-2 rounded-md text-body-sm font-semibold transition-all duration-150',
+            'inline-flex items-center justify-center gap-2 px-sm sm:px-md py-2.5 sm:py-2 rounded-md text-caption sm:text-body-sm font-semibold transition-all duration-150',
             mode === 'code'
               ? 'bg-primary text-white shadow-sm'
               : 'text-ink-secondary hover:bg-canvas-soft hover:text-ink'
           )}
         >
-          <KeyRound className="h-4 w-4" />
-          <span>{t('checkoutPage.tabs.codeLookup')}</span>
+          <KeyRound className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t('checkoutPage.tabs.codeLookup')}</span>
         </button>
 
         <button
@@ -239,14 +239,14 @@ export function CheckoutPage() {
             setSelectedItem(null);
           }}
           className={cn(
-            'inline-flex items-center gap-2 px-md py-2 rounded-md text-body-sm font-semibold transition-all duration-150',
+            'inline-flex items-center justify-center gap-2 px-sm sm:px-md py-2.5 sm:py-2 rounded-md text-caption sm:text-body-sm font-semibold transition-all duration-150',
             mode === 'recovery'
               ? 'bg-primary text-white shadow-sm'
               : 'text-ink-secondary hover:bg-canvas-soft hover:text-ink'
           )}
         >
-          <LifeBuoy className="h-4 w-4" />
-          <span>{t('checkoutPage.tabs.lostTicket')}</span>
+          <LifeBuoy className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t('checkoutPage.tabs.lostTicket')}</span>
         </button>
       </div>
 
@@ -334,6 +334,8 @@ export function CheckoutPage() {
                   id="parkingCodeInput"
                   type="text"
                   inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
                   maxLength={6}
                   required
                   value={codeInput}
@@ -341,13 +343,15 @@ export function CheckoutPage() {
                     setCodeInput(e.target.value.replace(/\D/g, '').slice(0, 6))
                   }
                   placeholder={t('checkoutPage.codeInputPlaceholder')}
-                  className="font-mono text-title tracking-[0.2em]"
+                  className="font-mono text-[28px] sm:text-[32px] font-bold text-center tracking-[0.28em] min-h-[58px]"
                 />
               </div>
 
               <Button
                 type="submit"
                 variant="primary"
+                size="lg"
+                className="w-full sm:w-auto min-h-[54px]"
                 disabled={searchingCode || codeInput.length !== 6 || lockedOut}
               >
                 <Search className="h-4 w-4" />
@@ -501,74 +505,127 @@ export function CheckoutPage() {
                 {t('checkoutPage.lostTicket.noMatchingSessions')}
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-canvas-soft border-b border-hairline text-eyebrow uppercase text-ink-muted">
-                      <th className="py-sm px-md">
-                        {t('checkoutPage.sessionDetails.parkingCode')}
-                      </th>
-                      <th className="py-sm px-md">
-                        {t('checkoutPage.sessionDetails.vehicleType')}
-                      </th>
-                      <th className="py-sm px-md">
-                        {t('checkoutPage.sessionDetails.location')}
-                      </th>
-                      <th className="py-sm px-md">
-                        {t('checkoutPage.sessionDetails.entryTime')}
-                      </th>
-                      <th className="py-sm px-md">
-                        {t('checkoutPage.sessionDetails.calculatedFee')}
-                      </th>
-                      <th className="py-sm px-md text-right">
-                        {t('common.actions')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-hairline text-body-sm">
-                    {recoverableList.map((item) => (
-                      <tr key={item.session.id} className="bg-surface">
-                        <td className="py-sm px-md font-mono font-semibold text-ink">
-                          {item.session.parking_code}
-                        </td>
-                        <td className="py-sm px-md">
-                          <span className="inline-flex items-center gap-1.5">
+              <>
+                {/* Mobile Recovery Cards (< md) */}
+                <div className="md:hidden divide-y divide-hairline">
+                  {recoverableList.map((item) => (
+                    <div key={item.session.id} className="p-md space-y-2.5 bg-surface">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`h-8 w-8 rounded-md inline-flex items-center justify-center shrink-0 ${
+                              item.session.vehicle_type === 'motorcycle'
+                                ? 'sticker-teal'
+                                : 'sticker-blue'
+                            }`}
+                          >
                             {item.session.vehicle_type === 'motorcycle' ? (
-                              <Bike className="h-4 w-4 text-accent-teal" />
+                              <Bike className="h-4 w-4" />
                             ) : (
-                              <Car className="h-4 w-4 text-primary" />
+                              <Car className="h-4 w-4" />
                             )}
-                            {t(`common.vehicles.${item.session.vehicle_type}`)}
                           </span>
-                        </td>
-                        <td className="py-sm px-md text-ink-secondary">
-                          {item.location_name}
-                        </td>
-                        <td className="py-sm px-md text-caption text-ink-muted">
-                          {new Date(item.session.entry_time).toLocaleString()}
-                        </td>
-                        <td className="py-sm px-md font-medium text-ink">
+                          <span className="font-mono font-bold text-ink tracking-widest px-2 py-0.5 rounded-md bg-canvas-soft border border-hairline">
+                            {item.session.parking_code}
+                          </span>
+                        </div>
+                        <span className="font-semibold text-primary text-body-sm">
                           {item.fee_calculation.calculated_fee <= 0
                             ? t('common.status.free')
                             : `${item.fee_calculation.calculated_fee.toFixed(
                                 2
                               )} ${item.fee_calculation.currency}`}
-                        </td>
-                        <td className="py-sm px-md text-right">
-                          <Button
-                            type="button"
-                            variant="utility"
-                            size="sm"
-                            onClick={() => handleSelectForRecovery(item)}
-                          >
-                            {t('checkoutPage.lostTicket.selectForRecoveryBtn')}
-                          </Button>
-                        </td>
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-caption text-ink-muted">
+                        <span className="truncate">{item.location_name}</span>
+                        <span className="shrink-0">
+                          {new Date(item.session.entry_time).toLocaleString()}
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        className="w-full min-h-[42px]"
+                        onClick={() => handleSelectForRecovery(item)}
+                      >
+                        {t('checkoutPage.lostTicket.selectForRecoveryBtn')}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Recovery Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-canvas-soft border-b border-hairline text-eyebrow uppercase text-ink-muted">
+                        <th className="py-sm px-md">
+                          {t('checkoutPage.sessionDetails.parkingCode')}
+                        </th>
+                        <th className="py-sm px-md">
+                          {t('checkoutPage.sessionDetails.vehicleType')}
+                        </th>
+                        <th className="py-sm px-md">
+                          {t('checkoutPage.sessionDetails.location')}
+                        </th>
+                        <th className="py-sm px-md">
+                          {t('checkoutPage.sessionDetails.entryTime')}
+                        </th>
+                        <th className="py-sm px-md">
+                          {t('checkoutPage.sessionDetails.calculatedFee')}
+                        </th>
+                        <th className="py-sm px-md text-right">
+                          {t('common.actions')}
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-hairline text-body-sm">
+                      {recoverableList.map((item) => (
+                        <tr key={item.session.id} className="bg-surface">
+                          <td className="py-sm px-md font-mono font-semibold text-ink">
+                            {item.session.parking_code}
+                          </td>
+                          <td className="py-sm px-md">
+                            <span className="inline-flex items-center gap-1.5">
+                              {item.session.vehicle_type === 'motorcycle' ? (
+                                <Bike className="h-4 w-4 text-accent-teal" />
+                              ) : (
+                                <Car className="h-4 w-4 text-primary" />
+                              )}
+                              {t(`common.vehicles.${item.session.vehicle_type}`)}
+                            </span>
+                          </td>
+                          <td className="py-sm px-md text-ink-secondary">
+                            {item.location_name}
+                          </td>
+                          <td className="py-sm px-md text-caption text-ink-muted">
+                            {new Date(item.session.entry_time).toLocaleString()}
+                          </td>
+                          <td className="py-sm px-md font-medium text-ink">
+                            {item.fee_calculation.calculated_fee <= 0
+                              ? t('common.status.free')
+                              : `${item.fee_calculation.calculated_fee.toFixed(
+                                  2
+                                )} ${item.fee_calculation.currency}`}
+                          </td>
+                          <td className="py-sm px-md text-right">
+                            <Button
+                              type="button"
+                              variant="utility"
+                              size="sm"
+                              onClick={() => handleSelectForRecovery(item)}
+                            >
+                              {t('checkoutPage.lostTicket.selectForRecoveryBtn')}
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </Card>
         </div>
@@ -737,10 +794,11 @@ export function CheckoutPage() {
               </span>
             </label>
 
-            <div className="flex items-center justify-end gap-2 pt-xs">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-xs">
               <Button
                 type="button"
                 variant="utility"
+                className="w-full sm:w-auto min-h-[46px]"
                 onClick={() => setSelectedItem(null)}
               >
                 {t('common.cancel')}
@@ -748,6 +806,7 @@ export function CheckoutPage() {
               <Button
                 type="submit"
                 variant="primary"
+                className="w-full sm:w-auto min-h-[48px]"
                 disabled={
                   !visuallyVerified ||
                   completing ||

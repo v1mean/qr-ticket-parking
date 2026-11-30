@@ -138,18 +138,18 @@ export function CustomerReceiptCard({ data }: { data: ReceiptDisplayData }) {
         </div>
 
         {/* 6-Digit Parking Code Hero Stub */}
-        <div className="px-lg py-xl bg-canvas-soft/60 text-center space-y-2 relative">
-          <p className="text-eyebrow uppercase text-ink-muted tracking-[0.14em]">
+        <div className="px-md sm:px-lg py-lg sm:py-xl bg-canvas-soft/60 text-center space-y-2 relative">
+          <p className="text-eyebrow uppercase text-ink-muted tracking-[0.12em]">
             {isCompleted
               ? t('customer.receipt.originalCodeLabel')
               : t('customer.receipt.parkingCodeLabel')}
           </p>
-          <div className="text-[44px] sm:text-[52px] font-bold font-mono tracking-[0.22em] text-primary leading-none select-all">
+          <div className="text-[38px] sm:text-[52px] font-bold font-mono tracking-[0.18em] sm:tracking-[0.22em] text-primary leading-none select-all">
             {data.parkingCode}
           </div>
           <p className="text-caption text-ink-muted inline-flex items-center justify-center gap-1.5 pt-1">
-            <MapPin className="h-3.5 w-3.5 text-primary" />
-            <span>{data.locationName}</span>
+            <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="truncate max-w-[260px]">{data.locationName}</span>
           </p>
         </div>
 

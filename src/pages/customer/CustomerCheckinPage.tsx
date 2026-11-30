@@ -298,8 +298,8 @@ export function CustomerCheckinPage() {
   return (
     <div className="min-h-screen bg-notion-dots text-ink flex flex-col">
       {/* Sticky Mobile-First Top Bar */}
-      <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-hairline px-md py-sm">
-        <div className="max-w-lg mx-auto flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-hairline px-md py-2.5 pt-safe">
+        <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,117,222,0.28)]">
               <QrCode className="h-4 w-4" />
@@ -313,7 +313,7 @@ export function CustomerCheckinPage() {
       </header>
 
       {/* Main Mobile Container */}
-      <main className="flex-1 w-full max-w-lg mx-auto p-md py-lg flex flex-col justify-between">
+      <main className="flex-1 w-full max-w-lg mx-auto px-md py-md sm:py-lg pb-safe flex flex-col justify-between">
         {loadingQr ? (
           <Card variant="elevated" className="text-center py-xxl space-y-sm">
             <RefreshCw className="h-6 w-6 text-primary animate-spin mx-auto" />
@@ -458,26 +458,56 @@ export function CustomerCheckinPage() {
                 PAGE 2: LOCATION VERIFICATION
                ============================================================ */}
             {step === 'location' && (
-              <Card variant="elevated" className="space-y-lg">
+              <Card variant="modal" className="space-y-lg">
                 <div className="space-y-1.5">
                   <button
                     type="button"
                     onClick={() => setStep('welcome')}
-                    className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-ink mb-1"
+                    className="inline-flex items-center gap-1 text-caption text-ink-muted hover:text-ink py-1 mb-1"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <ArrowLeft className="h-4 w-4" />
                     {t('common.back')}
                   </button>
-                  <h1 className="text-heading-2 text-ink">
+
+                  {/* Visual GPS Radar Ring */}
+                  <div className="py-sm flex justify-center">
+                    <div className="relative flex items-center justify-center h-20 w-20">
+                      {verifyingGps && (
+                        <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping" />
+                      )}
+                      <div
+                        className={cn(
+                          'relative h-16 w-16 rounded-2xl flex items-center justify-center transition-all shadow-soft',
+                          gpsResult?.verified
+                            ? 'sticker-green'
+                            : gpsErrorKey
+                            ? 'bg-[#fdeceb] text-[#b3261e] border border-[#f9c6c3]'
+                            : 'sticker-blue'
+                        )}
+                      >
+                        {gpsResult?.verified ? (
+                          <CheckCircle2 className="h-8 w-8" />
+                        ) : gpsErrorKey ? (
+                          <AlertTriangle className="h-8 w-8" />
+                        ) : (
+                          <Navigation
+                            className={cn('h-8 w-8', verifyingGps && 'animate-pulse')}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <h1 className="text-heading-2 text-ink text-center">
                     {t('customer.location.title')}
                   </h1>
-                  <p className="text-body-sm text-ink-secondary">
+                  <p className="text-body-sm text-ink-secondary text-center">
                     {t('customer.location.explanation', {
                       radius: qrInfo.allowed_radius_meters,
                       location: qrInfo.location_name,
                     })}
                   </p>
-                  <p className="text-caption text-ink-faint">
+                  <p className="text-caption text-ink-faint text-center">
                     {t('customer.location.privacyNote')}
                   </p>
                 </div>
@@ -611,30 +641,30 @@ export function CustomerCheckinPage() {
                   </div>
                 )}
 
-                {/* Two Large Selection Cards: Motorcycle & Car */}
-                <div className="grid grid-cols-1 gap-md">
+                {/* Two Large Mobile-Friendly Selection Cards: Motorcycle & Car */}
+                <div className="grid grid-cols-1 gap-sm sm:gap-md">
                   <button
                     type="button"
                     onClick={() => setSelectedVehicle('motorcycle')}
                     className={cn(
-                      'w-full text-left p-lg rounded-lg border transition-all flex items-center justify-between gap-md',
+                      'w-full text-left p-md sm:p-lg rounded-xl border transition-all active:scale-[0.98] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3',
                       selectedVehicle === 'motorcycle'
-                        ? 'bg-canvas-soft border-2 border-primary shadow-soft'
+                        ? 'bg-[#ebf5fe]/60 border-2 border-primary shadow-soft'
                         : 'bg-surface border-hairline hover:bg-canvas-soft/60'
                     )}
                   >
                     <div className="flex items-center gap-md">
                       <div
                         className={cn(
-                          'h-12 w-12 rounded-lg flex items-center justify-center shrink-0',
+                          'h-12 w-12 rounded-xl flex items-center justify-center shrink-0 transition-colors',
                           selectedVehicle === 'motorcycle'
-                            ? 'bg-primary text-white'
-                            : 'bg-canvas-soft text-accent-teal border border-hairline'
+                            ? 'bg-primary text-white shadow-sm'
+                            : 'sticker-teal'
                         )}
                       >
                         <Bike className="h-6 w-6" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-title text-ink">
                           {t('common.vehicles.motorcycle')}
                         </p>
@@ -643,37 +673,42 @@ export function CustomerCheckinPage() {
                         </p>
                       </div>
                     </div>
-                    <Badge
-                      variant={
-                        selectedVehicle === 'motorcycle' ? 'default' : 'completed'
-                      }
-                    >
-                      {formatRateLabel(motoRate)}
-                    </Badge>
+                    <div className="flex items-center justify-between sm:justify-end gap-2 pl-[64px] sm:pl-0">
+                      <Badge
+                        variant={
+                          selectedVehicle === 'motorcycle' ? 'default' : 'completed'
+                        }
+                      >
+                        {formatRateLabel(motoRate)}
+                      </Badge>
+                      {selectedVehicle === 'motorcycle' && (
+                        <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
+                      )}
+                    </div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setSelectedVehicle('car')}
                     className={cn(
-                      'w-full text-left p-lg rounded-lg border transition-all flex items-center justify-between gap-md',
+                      'w-full text-left p-md sm:p-lg rounded-xl border transition-all active:scale-[0.98] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3',
                       selectedVehicle === 'car'
-                        ? 'bg-canvas-soft border-2 border-primary shadow-soft'
+                        ? 'bg-[#ebf5fe]/60 border-2 border-primary shadow-soft'
                         : 'bg-surface border-hairline hover:bg-canvas-soft/60'
                     )}
                   >
                     <div className="flex items-center gap-md">
                       <div
                         className={cn(
-                          'h-12 w-12 rounded-lg flex items-center justify-center shrink-0',
+                          'h-12 w-12 rounded-xl flex items-center justify-center shrink-0 transition-colors',
                           selectedVehicle === 'car'
-                            ? 'bg-primary text-white'
-                            : 'bg-canvas-soft text-primary border border-hairline'
+                            ? 'bg-primary text-white shadow-sm'
+                            : 'sticker-blue'
                         )}
                       >
                         <Car className="h-6 w-6" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-title text-ink">
                           {t('common.vehicles.car')}
                         </p>
@@ -682,11 +717,16 @@ export function CustomerCheckinPage() {
                         </p>
                       </div>
                     </div>
-                    <Badge
-                      variant={selectedVehicle === 'car' ? 'default' : 'completed'}
-                    >
-                      {formatRateLabel(carRate)}
-                    </Badge>
+                    <div className="flex items-center justify-between sm:justify-end gap-2 pl-[64px] sm:pl-0">
+                      <Badge
+                        variant={selectedVehicle === 'car' ? 'default' : 'completed'}
+                      >
+                        {formatRateLabel(carRate)}
+                      </Badge>
+                      {selectedVehicle === 'car' && (
+                        <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
+                      )}
+                    </div>
                   </button>
                 </div>
 
@@ -694,7 +734,7 @@ export function CustomerCheckinPage() {
                   type="button"
                   variant="primary"
                   size="lg"
-                  className="w-full"
+                  className="w-full min-h-[54px]"
                   onClick={handleSubmitRequest}
                   disabled={submittingRequest}
                 >
@@ -741,9 +781,12 @@ export function CustomerCheckinPage() {
                   </div>
                 ) : (
                   <>
-                    <div className="text-center space-y-2 pt-xs">
-                      <div className="mx-auto h-12 w-12 rounded-full bg-[#fff4eb] border border-[#f8d7bd] text-accent-orange flex items-center justify-center">
-                        <Clock className="h-6 w-6 animate-pulse" />
+                    <div className="text-center space-y-2.5 pt-xs">
+                      <div className="relative mx-auto h-16 w-16 flex items-center justify-center">
+                        <span className="absolute inset-0 rounded-full bg-accent-orange/20 animate-ping" />
+                        <div className="relative h-14 w-14 rounded-2xl sticker-orange flex items-center justify-center shadow-soft">
+                          <Clock className="h-7 w-7 animate-pulse" />
+                        </div>
                       </div>
                       <Badge variant="pending">
                         {t('customer.waiting.badge')} • {t('common.status.pending')}

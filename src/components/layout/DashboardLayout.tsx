@@ -252,43 +252,76 @@ export function DashboardLayout() {
         </div>
       </aside>
 
-      {/* Mobile Top Bar */}
-      <header className="lg:hidden sticky top-0 z-30 bg-canvas border-b border-hairline px-md py-sm flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-1.5 rounded-xs border border-hairline text-ink"
-            aria-label="Toggle Menu"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-          <span className="text-body-md font-semibold text-ink truncate max-w-[200px]">
-            {business?.name || t('app.name')}
-          </span>
+      {/* Mobile Top Bar — Frosted App Header */}
+      <header className="lg:hidden sticky top-0 z-30 bg-canvas/95 backdrop-blur-md border-b border-hairline px-md py-2.5 flex items-center justify-between gap-2 pt-safe">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,117,222,0.28)]">
+            <QrCode className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-body-sm font-bold text-ink truncate leading-tight">
+              {business?.name || t('app.name')}
+            </p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full shrink-0',
+                  isPreviewMode ? 'bg-accent-orange' : 'bg-accent-green animate-pulse'
+                )}
+              />
+              <span className="text-[11px] font-medium text-ink-muted truncate">
+                {t(`common.roles.${currentRole}`)}
+              </span>
+            </div>
+          </div>
         </div>
-        <LanguageSwitcher />
+        <div className="flex items-center gap-1.5 shrink-0">
+          <LanguageSwitcher />
+        </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Slide-Over Drawer (More Menu: Reports, Staff, Settings, Sign Out) */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-black/30" onClick={() => setMobileMenuOpen(false)}>
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex justify-end"
+          onClick={() => setMobileMenuOpen(false)}
+        >
           <div
-            className="w-72 max-w-[85vw] h-full bg-canvas border-r border-hairline p-md flex flex-col justify-between"
+            className="w-80 max-w-[85vw] h-full bg-canvas border-l border-hairline p-md flex flex-col justify-between shadow-elevated pb-safe"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="space-y-md">
+            <div className="space-y-md overflow-y-auto">
               <div className="flex items-center justify-between pb-sm border-b border-hairline">
-                <div className="flex items-center gap-2">
-                  <div className="h-7 w-7 rounded-md bg-primary flex items-center justify-center text-white">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center text-white shrink-0">
                     <QrCode className="h-4 w-4" />
                   </div>
-                  <span className="text-body-sm font-semibold">{business?.name}</span>
+                  <div className="min-w-0">
+                    <p className="text-body-sm font-bold text-ink truncate">
+                      {business?.name || t('app.name')}
+                    </p>
+                    <p className="text-[11px] text-ink-muted truncate">
+                      {profile?.full_name}
+                    </p>
+                  </div>
                 </div>
-                <button type="button" onClick={() => setMobileMenuOpen(false)}>
-                  <X className="h-5 w-5 text-ink-muted" />
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="h-9 w-9 rounded-full bg-canvas-soft flex items-center justify-center text-ink-muted"
+                  aria-label="Close Menu"
+                >
+                  <X className="h-5 w-5" />
                 </button>
               </div>
+
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <Badge variant={isPreviewMode ? 'pending' : 'active'}>
+                  {isPreviewMode ? t('common.previewMode') : t('common.supabaseConnected')}
+                </Badge>
+                <Badge variant="purple">{t(`common.roles.${currentRole}`)}</Badge>
+              </div>
+
               <nav className="space-y-1">
                 {visibleNavItems.map((item) => {
                   const Icon = item.icon;
@@ -300,15 +333,20 @@ export function DashboardLayout() {
                       onClick={() => setMobileMenuOpen(false)}
                       className={({ isActive }) =>
                         cn(
-                          'flex items-center gap-3 px-md py-sm rounded-sm text-body-sm',
+                          'flex items-center gap-3 px-md py-3 rounded-md text-body-sm transition-colors',
                           isActive
-                            ? 'bg-canvas-soft text-primary font-medium'
-                            : 'text-ink-secondary'
+                            ? 'bg-[#ebf5fe] text-primary font-semibold'
+                            : 'text-ink-secondary hover:bg-canvas-soft'
                         )
                       }
                     >
-                      <Icon className="h-4 w-4" />
-                      <span>{t(item.labelKey)}</span>
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="flex-1">{t(item.labelKey)}</span>
+                      {item.to === '/dashboard/requests' && pendingCount > 0 && (
+                        <span className="inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-orange text-white">
+                          {pendingCount}
+                        </span>
+                      )}
                     </NavLink>
                   );
                 })}
@@ -317,31 +355,47 @@ export function DashboardLayout() {
 
             <div className="pt-md border-t border-hairline space-y-sm">
               {isPreviewMode && (
-                <div className="grid grid-cols-3 gap-1">
-                  {(['owner', 'manager', 'staff'] as BusinessRole[]).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => {
-                        signInPreviewAs(r);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={cn(
-                        'text-eyebrow py-1 px-1.5 rounded-xs border capitalize',
-                        currentRole === r
-                          ? 'bg-primary text-white border-primary'
-                          : 'bg-surface text-ink-secondary border-hairline'
-                      )}
-                    >
-                      {r}
-                    </button>
-                  ))}
+                <div className="space-y-1.5">
+                  <p className="text-eyebrow text-ink-muted">
+                    {t('nav.switchPreviewRole')}
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(['owner', 'manager', 'staff'] as BusinessRole[]).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => {
+                          signInPreviewAs(r);
+                          setMobileMenuOpen(false);
+                        }}
+                        className={cn(
+                          'text-eyebrow py-2 px-1.5 rounded-sm border capitalize',
+                          currentRole === r
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-surface text-ink-secondary border-hairline'
+                        )}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      signInPreviewAs('platform_admin');
+                      setMobileMenuOpen(false);
+                      navigate('/admin');
+                    }}
+                    className="w-full text-eyebrow py-2 px-2 rounded-sm border border-hairline bg-surface text-ink-secondary text-center"
+                  >
+                    {t('nav.platformAdmin')} →
+                  </button>
                 </div>
               )}
               <Button
                 type="button"
                 variant="utility"
-                className="w-full justify-center"
+                className="w-full justify-center min-h-[44px]"
                 onClick={handleSignOut}
               >
                 <LogOut className="h-4 w-4" />
@@ -397,10 +451,74 @@ export function DashboardLayout() {
           </div>
         )}
 
-        <main className="flex-1 p-md sm:p-lg lg:p-xxl max-w-container w-full mx-auto">
+        <main className="flex-1 px-md pt-md pb-24 sm:p-lg sm:pb-24 lg:p-xxl max-w-container w-full mx-auto">
           <Outlet />
         </main>
       </div>
+
+      {/* Mobile Fixed Thumb-Friendly Bottom Tab Bar (< lg) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-canvas/95 backdrop-blur-md border-t border-hairline shadow-[0_-4px_16px_rgba(0,0,0,0.05)] pb-safe"
+      >
+        <div className="grid grid-cols-5 items-center max-w-lg mx-auto px-1 pt-1.5">
+          {[
+            { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+            { to: '/dashboard/requests', labelKey: 'nav.requests', icon: BellRing, end: false },
+            { to: '/dashboard/checkout', labelKey: 'nav.checkout', icon: CheckCircle, end: false },
+            { to: '/dashboard/history', labelKey: 'nav.history', icon: History, end: false },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.end}
+                className={({ isActive }) =>
+                  cn(
+                    'flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-md transition-colors relative min-h-[50px]',
+                    isActive ? 'text-primary font-semibold' : 'text-ink-muted'
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <div
+                      className={cn(
+                        'relative flex items-center justify-center h-7 w-11 rounded-full transition-colors',
+                        isActive && 'bg-[#ebf5fe]'
+                      )}
+                    >
+                      <Icon className="h-[18px] w-[18px]" />
+                      {tab.to === '/dashboard/requests' && pendingCount > 0 && (
+                        <span className="absolute -top-1 right-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold bg-accent-orange text-white shadow-sm animate-pulse">
+                          {pendingCount}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] leading-tight truncate max-w-full">
+                      {t(tab.labelKey)}
+                    </span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-md text-ink-muted hover:text-ink min-h-[50px]"
+          >
+            <div className="flex items-center justify-center h-7 w-11 rounded-full">
+              <Menu className="h-[18px] w-[18px]" />
+            </div>
+            <span className="text-[11px] leading-tight truncate max-w-full">
+              {t('common.actions')}
+            </span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

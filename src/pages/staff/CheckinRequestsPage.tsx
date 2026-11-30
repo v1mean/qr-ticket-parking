@@ -291,13 +291,14 @@ export function CheckinRequestsPage() {
                   </div>
                 </div>
 
-                {/* Approve / Reject Actions */}
-                <div className="grid grid-cols-2 gap-2.5 pt-xs">
+                {/* Approve / Reject Actions — Large One-Handed Mobile Touch Targets */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-xs">
                   <Button
                     type="button"
                     variant="primary"
                     disabled={isProcessing}
                     onClick={() => handleApprove(req.id)}
+                    className="min-h-[48px] w-full"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     {isProcessing
@@ -310,6 +311,7 @@ export function CheckinRequestsPage() {
                     variant="utility"
                     disabled={isProcessing}
                     onClick={() => handleReject(req.id)}
+                    className="min-h-[48px] w-full"
                   >
                     <XCircle className="h-4 w-4 text-[#b3261e]" />
                     {t('requestsQueue.rejectBtn')}
