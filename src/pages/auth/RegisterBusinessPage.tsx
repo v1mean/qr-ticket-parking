@@ -61,11 +61,11 @@ export function RegisterBusinessPage() {
   };
 
   return (
-    <div className="min-h-screen bg-notion-dots text-ink flex flex-col">
+    <div className="min-h-screen bg-canvas sm:bg-notion-dots text-ink flex flex-col">
       {/* Top Bar */}
-      <header className="bg-canvas/95 backdrop-blur-md border-b border-hairline px-md py-2.5 pt-safe sticky top-0 z-20">
+      <header className="bg-canvas/95 backdrop-blur-md border-b border-hairline px-5 sm:px-md py-3 pt-safe sticky top-0 z-20">
         <div className="max-w-container mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-md bg-primary flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,117,222,0.28)]">
               <QrCode className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
@@ -82,7 +82,7 @@ export function RegisterBusinessPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-start sm:items-center justify-center px-sm py-md sm:p-lg sm:py-xl pb-safe">
+      <main className="flex-1 flex items-start sm:items-center justify-center px-6 py-8 sm:p-lg sm:py-xl pb-safe">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-lg lg:gap-xl items-start animate-fade-up">
           {/* Left Onboarding Benefits Column */}
           <div className="hidden lg:flex lg:col-span-5 flex-col space-y-md pt-sm">
@@ -149,20 +149,20 @@ export function RegisterBusinessPage() {
             </div>
           </div>
 
-          {/* Right Registration Form Card */}
+          {/* Right Registration Form — Open Full-Bleed on Mobile, Floating Modal Card on Tablet/Desktop */}
           <Card
             variant="modal"
-            className="lg:col-span-7 w-full p-md sm:p-lg space-y-md sm:space-y-lg"
+            className="lg:col-span-7 w-full border-0 shadow-none bg-transparent p-0 sm:bg-surface sm:border sm:border-hairline sm:rounded-xl sm:p-lg sm:shadow-elevated space-y-6"
           >
-            <div className="space-y-1">
-              <Badge variant="active" className="mb-1 lg:hidden text-[11px] py-0.5">
-                <Sparkles className="h-3 w-3 shrink-0" />
+            <div className="space-y-2">
+              <Badge variant="active" className="lg:hidden text-[11px] py-1 px-3">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{t('app.freeBadge')}</span>
               </Badge>
-              <h1 className="text-[20px] font-bold leading-snug sm:text-heading-2 text-ink">
+              <h1 className="text-[22px] font-bold leading-snug sm:text-heading-2 text-ink pt-1">
                 {t('auth.registerTitle')}
               </h1>
-              <p className="text-caption sm:text-body-sm text-ink-muted">
+              <p className="text-body-sm text-ink-muted leading-relaxed">
                 {t('auth.registerSubtitle')}
               </p>
             </div>
@@ -173,8 +173,8 @@ export function RegisterBusinessPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-sm sm:space-y-md">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-sm sm:gap-md">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-md">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-md">
                 <div>
                   <Label htmlFor="businessName">{t('auth.businessNameLabel')} *</Label>
                   <Input
