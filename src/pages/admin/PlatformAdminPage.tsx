@@ -1,0 +1,582 @@
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import {
+  ShieldAlert,
+  Building2,
+  CheckCircle2,
+  Ban,
+  MapPin,
+  CarFront,
+  Search,
+  RefreshCw,
+  LogOut,
+  ArrowLeft,
+  ShieldCheck,
+  Users,
+  FileText,
+} from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import {
+  platformAdminService,
+  type PlatformStatistics,
+  type PlatformBusinessSummary,
+} from '@/services/platformAdminService';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
+import type { AuditLog, BusinessStatus } from '@/types';
+
+function formatDateOnly(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function PlatformAdminPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const {
+    profile,
+    isPreviewMode,
+    signInPreviewAs,
+    signOut,
+    refreshWorkspace,
+  } = useAuth();
+
+  const [stats, setStats] = useState<PlatformStatistics | null>(null);
+  const [businesses, setBusinesses] = useState<PlatformBusinessSummary[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<BusinessStatus | ''>('');
+
+  // Modal state for Suspend / Reactivate confirmation
+  const [modalTarget, setModalTarget] = useState<{
+    business: PlatformBusinessSummary;
+    action: 'suspend' | 'reactivate';
+  } | null>(null);
+  const [reason, setReason] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [statsRes, bizRes, logsRes] = await Promise.all([
+        platformAdminService.getPlatformStatistics(),
+        platformAdminService.getBusinessList({
+          search,
+          status: statusFilter,
+        }),
+        platformAdminService.getPlatformAuditLogs(),
+      ]);
+      setStats(statsRes);
+      setBusinesses(bizRes);
+      setAuditLogs(logsRes);
+    } finally {
+      setLoading(false);
+    }
+  }, [search, statusFilter]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleOpenGovernanceModal = (
+    business: PlatformBusinessSummary,
+    action: 'suspend' | 'reactivate'
+  ) => {
+    setModalTarget({ business, action });
+    setReason('');
+  };
+
+  const handleConfirmGovernanceAction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!modalTarget) return;
+
+    setSubmitting(true);
+    try {
+      if (modalTarget.action === 'suspend') {
+        await platformAdminService.suspendBusiness(
+          modalTarget.business.id,
+          reason.trim() || undefined
+        );
+      } else {
+        await platformAdminService.reactivateBusiness(
+          modalTarget.business.id,
+          reason.trim() || undefined
+        );
+      }
+      setModalTarget(null);
+      setReason('');
+      await refreshWorkspace();
+      await loadData();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReturnToWorkspace = () => {
+    if (isPreviewMode) {
+      signInPreviewAs('owner');
+    }
+    navigate('/dashboard');
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/login');
+  };
+
+  return (
+    <div className="min-h-screen bg-canvas-soft text-ink flex flex-col">
+      {/* Top Platform Admin Header */}
+      <header className="sticky top-0 z-30 bg-canvas border-b border-hairline px-md lg:px-xl py-sm">
+        <div className="max-w-container mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-md bg-ink flex items-center justify-center text-white shrink-0">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-body-md font-bold text-ink">
+                  {t('app.name')}
+                </span>
+                <Badge variant="active">{t('common.roles.platform_admin')}</Badge>
+                <Badge variant={isPreviewMode ? 'pending' : 'default'}>
+                  {isPreviewMode
+                    ? t('common.previewMode')
+                    : t('common.supabaseConnected')}
+                </Badge>
+              </div>
+              <p className="text-caption text-ink-muted hidden sm:block">
+                {profile?.full_name}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="utility"
+              size="sm"
+              onClick={handleReturnToWorkspace}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {t('platformAdmin.backToBusinessBtn')}
+            </Button>
+            <LanguageSwitcher />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleSignOut}
+              title={t('nav.signOut')}
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-container w-full mx-auto p-md sm:p-lg lg:p-xxl space-y-lg">
+        {/* Title & Refresh */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 className="text-heading-2 text-ink">{t('platformAdmin.title')}</h1>
+            <p className="text-body-sm text-ink-muted">
+              {t('platformAdmin.subtitle')}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="utility"
+            size="sm"
+            onClick={loadData}
+            disabled={loading}
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            {t('common.retry')}
+          </Button>
+        </div>
+
+        {/* Privacy Boundary Banner (Section 6.3) */}
+        <Card className="p-md bg-[#ebf5fe] border-[#b8dcff] flex items-start gap-3">
+          <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+          <p className="text-body-sm text-ink">{t('platformAdmin.privacyNotice')}</p>
+        </Card>
+
+        {/* 5 Platform KPI Cards (Section 6.3) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
+          <Card className="p-md space-y-2">
+            <div className="flex items-center justify-between text-ink-muted">
+              <span className="text-caption font-medium">
+                {t('platformAdmin.metrics.totalBusinesses')}
+              </span>
+              <Building2 className="h-4 w-4 text-primary" />
+            </div>
+            <p className="text-heading-2 text-ink">
+              {stats?.total_businesses ?? 0}
+            </p>
+          </Card>
+
+          <Card className="p-md space-y-2">
+            <div className="flex items-center justify-between text-ink-muted">
+              <span className="text-caption font-medium">
+                {t('platformAdmin.metrics.activeBusinesses')}
+              </span>
+              <CheckCircle2 className="h-4 w-4 text-accent-green" />
+            </div>
+            <p className="text-heading-2 text-ink">
+              {stats?.active_businesses ?? 0}
+            </p>
+          </Card>
+
+          <Card className="p-md space-y-2">
+            <div className="flex items-center justify-between text-ink-muted">
+              <span className="text-caption font-medium">
+                {t('platformAdmin.metrics.suspendedBusinesses')}
+              </span>
+              <Ban className="h-4 w-4 text-accent-red" />
+            </div>
+            <p className="text-heading-2 text-ink">
+              {stats?.suspended_businesses ?? 0}
+            </p>
+          </Card>
+
+          <Card className="p-md space-y-2">
+            <div className="flex items-center justify-between text-ink-muted">
+              <span className="text-caption font-medium">
+                {t('platformAdmin.metrics.totalLocations')}
+              </span>
+              <MapPin className="h-4 w-4 text-accent-teal" />
+            </div>
+            <p className="text-heading-2 text-ink">
+              {stats?.total_locations ?? 0}
+            </p>
+          </Card>
+
+          <Card className="p-md space-y-2">
+            <div className="flex items-center justify-between text-ink-muted">
+              <span className="text-caption font-medium">
+                {t('platformAdmin.metrics.totalSessions')}
+              </span>
+              <CarFront className="h-4 w-4 text-primary" />
+            </div>
+            <p className="text-heading-2 text-ink">
+              {stats?.total_sessions ?? 0}
+            </p>
+          </Card>
+        </div>
+
+        {/* Registered Businesses Management Table */}
+        <Card className="p-lg space-y-md">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <h2 className="text-title text-ink">
+              {t('platformAdmin.businessesSectionTitle', {
+                count: businesses.length,
+              })}
+            </h2>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div className="relative min-w-[260px]">
+                <Search className="h-4 w-4 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={t('platformAdmin.searchPlaceholder')}
+                  className="pl-9"
+                />
+              </div>
+
+              <Select
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as BusinessStatus | '')
+                }
+                aria-label={t('platformAdmin.statusFilterLabel')}
+              >
+                <option value="">
+                  {t('platformAdmin.statusFilterLabel')}: {t('common.all')}
+                </option>
+                <option value="active">{t('common.status.active')}</option>
+                <option value="suspended">{t('common.status.suspended')}</option>
+              </Select>
+            </div>
+          </div>
+
+          {businesses.length === 0 ? (
+            <div className="py-xl text-center text-body-sm text-ink-muted">
+              {t('platformAdmin.emptyBusinesses')}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-hairline text-eyebrow text-ink-muted">
+                    <th className="py-2.5 pr-4">
+                      {t('platformAdmin.columns.business')}
+                    </th>
+                    <th className="py-2.5 pr-4">
+                      {t('platformAdmin.columns.contact')}
+                    </th>
+                    <th className="py-2.5 pr-4">
+                      {t('platformAdmin.columns.locations')}
+                    </th>
+                    <th className="py-2.5 pr-4">
+                      {t('platformAdmin.columns.members')}
+                    </th>
+                    <th className="py-2.5 pr-4">
+                      {t('platformAdmin.columns.sessions')}
+                    </th>
+                    <th className="py-2.5 pr-4">
+                      {t('platformAdmin.columns.status')}
+                    </th>
+                    <th className="py-2.5 pr-4">
+                      {t('platformAdmin.columns.registered')}
+                    </th>
+                    <th className="py-2.5 text-right">
+                      {t('platformAdmin.columns.actions')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline text-body-sm">
+                  {businesses.map((biz) => (
+                    <tr key={biz.id} className="hover:bg-canvas-soft/60">
+                      <td className="py-3 pr-4">
+                        <p className="font-semibold text-ink">{biz.name}</p>
+                        <p className="text-caption text-ink-muted max-w-xs truncate">
+                          {biz.address}
+                        </p>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <p className="text-ink-secondary">{biz.email}</p>
+                        <p className="text-caption text-ink-muted">
+                          {biz.phone || '—'} •{' '}
+                          {biz.preferred_language === 'km' ? 'ខ្មែរ' : 'EN'}
+                        </p>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className="inline-flex items-center gap-1 text-ink-secondary font-medium">
+                          <MapPin className="h-3.5 w-3.5 text-ink-faint" />
+                          {biz.location_count}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className="inline-flex items-center gap-1 text-ink-secondary font-medium">
+                          <Users className="h-3.5 w-3.5 text-ink-faint" />
+                          {biz.member_count}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className="font-semibold text-ink">
+                          {biz.total_session_count}
+                        </span>{' '}
+                        <span className="text-caption text-ink-muted">
+                          ({biz.active_session_count} {t('common.status.active')})
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <Badge
+                          variant={
+                            biz.status === 'active' ? 'active' : 'rejected'
+                          }
+                        >
+                          {t(`common.status.${biz.status}`)}
+                        </Badge>
+                      </td>
+                      <td className="py-3 pr-4 text-ink-muted text-caption">
+                        {formatDateOnly(biz.created_at)}
+                      </td>
+                      <td className="py-3 text-right">
+                        {biz.status === 'active' ? (
+                          <Button
+                            type="button"
+                            variant="danger"
+                            size="sm"
+                            onClick={() =>
+                              handleOpenGovernanceModal(biz, 'suspend')
+                            }
+                          >
+                            <Ban className="h-3.5 w-3.5" />
+                            {t('platformAdmin.suspendBtn')}
+                          </Button>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="utility"
+                            size="sm"
+                            onClick={() =>
+                              handleOpenGovernanceModal(biz, 'reactivate')
+                            }
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 text-accent-green" />
+                            {t('platformAdmin.reactivateBtn')}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        {/* Platform Governance & Registration Audit Log */}
+        <Card className="p-lg space-y-md">
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-primary" />
+            <div>
+              <h2 className="text-title text-ink">
+                {t('platformAdmin.auditSectionTitle')}
+              </h2>
+              <p className="text-caption text-ink-muted">
+                {t('platformAdmin.auditSectionDesc')}
+              </p>
+            </div>
+          </div>
+
+          {auditLogs.length === 0 ? (
+            <p className="text-body-sm text-ink-muted py-md">
+              {t('platformAdmin.noAuditLogs')}
+            </p>
+          ) : (
+            <div className="divide-y divide-hairline">
+              {auditLogs.map((log) => (
+                <div
+                  key={log.id}
+                  className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-body-sm"
+                >
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <Badge
+                        variant={
+                          log.action === 'platform.business_suspended'
+                            ? 'rejected'
+                            : log.action === 'platform.business_reactivated'
+                            ? 'active'
+                            : 'default'
+                        }
+                      >
+                        {log.action}
+                      </Badge>
+                      <span className="text-caption font-mono text-ink-muted">
+                        {log.entity_type}
+                      </span>
+                    </div>
+                    {log.details && (
+                      <p className="text-caption text-ink-secondary">
+                        {JSON.stringify(log.details)}
+                      </p>
+                    )}
+                  </div>
+                  <span className="text-caption text-ink-faint">
+                    {formatDateTime(log.created_at)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </main>
+
+      {/* Suspend / Reactivate Confirmation Modal */}
+      {modalTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-md"
+          onClick={() => setModalTarget(null)}
+        >
+          <Card
+            variant="modal"
+            className="w-full max-w-md space-y-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                {modalTarget.action === 'suspend' ? (
+                  <ShieldAlert className="h-5 w-5 text-accent-red" />
+                ) : (
+                  <CheckCircle2 className="h-5 w-5 text-accent-green" />
+                )}
+                <h3 className="text-title font-bold text-ink">
+                  {modalTarget.action === 'suspend'
+                    ? t('platformAdmin.suspendModalTitle')
+                    : t('platformAdmin.reactivateModalTitle')}
+                </h3>
+              </div>
+              <p className="text-body-sm text-ink-secondary">
+                {modalTarget.action === 'suspend'
+                  ? t('platformAdmin.suspendModalDesc', {
+                      name: modalTarget.business.name,
+                    })
+                  : t('platformAdmin.reactivateModalDesc', {
+                      name: modalTarget.business.name,
+                    })}
+              </p>
+            </div>
+
+            <form onSubmit={handleConfirmGovernanceAction} className="space-y-md">
+              <div>
+                <Label htmlFor="govReason">
+                  {t('platformAdmin.reasonLabel')}
+                </Label>
+                <Input
+                  id="govReason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder={
+                    modalTarget.action === 'suspend'
+                      ? t('platformAdmin.suspendReasonPlaceholder')
+                      : t('platformAdmin.reactivateReasonPlaceholder')
+                  }
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="utility"
+                  onClick={() => setModalTarget(null)}
+                >
+                  {t('common.cancel')}
+                </Button>
+                <Button
+                  type="submit"
+                  variant={
+                    modalTarget.action === 'suspend' ? 'danger' : 'primary'
+                  }
+                  disabled={submitting}
+                >
+                  {submitting
+                    ? t('common.saving')
+                    : modalTarget.action === 'suspend'
+                    ? t('platformAdmin.confirmSuspendBtn')
+                    : t('platformAdmin.confirmReactivateBtn')}
+                </Button>
+              </div>
+            </form>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

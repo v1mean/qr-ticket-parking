@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: #0075de;
+    --color-primary-active: #005bab;
+    --color-secondary: #213183;
+    --color-on-primary: #ffffff;
+    --color-canvas: #ffffff;
+    --color-canvas-soft: #f6f5f4;
+    --color-surface: #ffffff;
+    --color-ink: #000000;
+    --color-ink-secondary: #31302e;
+    --color-ink-muted: #615d59;
+    --color-ink-faint: #a39e98;
+    --color-hairline: #e6e6e6;
+  }
+
+  html {
+    font-family: 'Inter', 'Noto Sans Khmer', -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-feature-settings: 'lnum' 1, 'locl' 1;
+    background-color: var(--color-canvas-soft);
+    color: var(--color-ink);
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #f6f5f4;
+    color: rgba(0, 0, 0, 0.95);
+  }
+}
+
