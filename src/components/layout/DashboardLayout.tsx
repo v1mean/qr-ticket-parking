@@ -145,18 +145,18 @@ export function DashboardLayout() {
   return (
     <div className="min-h-screen bg-canvas-soft text-ink flex flex-col lg:flex-row">
       {/* Desktop Sidebar — DESIGN-notion.md ex-app-shell-row */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-canvas border-r border-hairline z-30">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-canvas border-r border-hairline z-30 shadow-[1px_0_12px_rgba(0,0,0,0.02)]">
         {/* Brand Header */}
         <div className="p-md border-b border-hairline flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center text-white shrink-0">
-              <QrCode className="h-4 w-4" />
+            <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,117,222,0.28)]">
+              <QrCode className="h-5 w-5" />
             </div>
             <div className="truncate">
-              <p className="text-body-sm font-semibold text-ink truncate">
+              <p className="text-body-sm font-bold text-ink truncate leading-tight">
                 {business?.name || t('app.name')}
               </p>
-              <p className="text-eyebrow text-ink-muted">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted mt-0.5">
                 {t(`common.roles.${currentRole}`)}
               </p>
             </div>
@@ -174,17 +174,17 @@ export function DashboardLayout() {
                 end={item.to === '/dashboard'}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-3 px-md py-sm rounded-sm text-body-sm transition-colors relative',
+                    'flex items-center gap-3 px-md py-2.5 rounded-md text-body-sm transition-all duration-150 relative',
                     isActive
-                      ? 'bg-canvas-soft text-primary font-medium before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary'
-                      : 'text-ink-secondary hover:bg-canvas-soft/70'
+                      ? 'bg-[#ebf5fe] text-primary font-semibold before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-primary'
+                      : 'text-ink-secondary hover:bg-canvas-soft hover:text-ink'
                   )
                 }
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="flex-1">{t(item.labelKey)}</span>
                 {item.to === '/dashboard/requests' && pendingCount > 0 && (
-                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-eyebrow bg-accent-orange text-white">
+                  <span className="inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-orange text-white shadow-sm animate-pulse">
                     {pendingCount}
                   </span>
                 )}
@@ -355,12 +355,18 @@ export function DashboardLayout() {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
         {/* Desktop Top Utility Bar */}
-        <div className="hidden lg:flex items-center justify-between bg-canvas border-b border-hairline px-xl py-sm">
+        <div className="hidden lg:flex items-center justify-between bg-canvas/90 backdrop-blur-md sticky top-0 z-20 border-b border-hairline px-xl py-sm">
           <div className="flex items-center gap-2">
             <Badge variant={isPreviewMode ? 'pending' : 'active'}>
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full',
+                  isPreviewMode ? 'bg-accent-orange' : 'bg-accent-green animate-pulse'
+                )}
+              />
               {isPreviewMode ? t('common.previewMode') : t('common.supabaseConnected')}
             </Badge>
-            <Badge variant="default">{t(`common.roles.${currentRole}`)}</Badge>
+            <Badge variant="purple">{t(`common.roles.${currentRole}`)}</Badge>
           </div>
           <LanguageSwitcher />
         </div>

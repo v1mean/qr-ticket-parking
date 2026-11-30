@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Navigation, QrCode } from 'lucide-react';
+import { MapPin, Navigation, QrCode, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { businessService } from '@/services/businessService';
 import { Button } from '@/components/ui/button';
@@ -81,12 +81,12 @@ export function SetupWizardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas-soft text-ink flex flex-col">
-      <header className="bg-canvas border-b border-hairline px-md py-sm">
+    <div className="min-h-screen bg-notion-dots text-ink flex flex-col">
+      <header className="bg-canvas/90 backdrop-blur-md border-b border-hairline px-md py-sm sticky top-0 z-20">
         <div className="max-w-container mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center text-white">
-              <QrCode className="h-4 w-4" />
+            <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-white shadow-[0_2px_6px_rgba(0,117,222,0.28)]">
+              <QrCode className="h-5 w-5" />
             </div>
             <span className="text-title font-bold text-ink">
               {business?.name || t('app.name')}
@@ -96,8 +96,30 @@ export function SetupWizardPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-md py-xl">
-        <Card variant="modal" className="w-full max-w-xl space-y-lg">
+      <main className="flex-1 flex flex-col items-center justify-center p-md py-xl space-y-md">
+        {/* Stepper Strip */}
+        <div className="w-full max-w-xl flex items-center justify-between px-sm text-eyebrow">
+          <div className="flex items-center gap-1.5 text-[#117a27]">
+            <CheckCircle2 className="h-4 w-4" />
+            <span>1. Account</span>
+          </div>
+          <div className="flex-1 h-px bg-primary/40 mx-3" />
+          <div className="flex items-center gap-1.5 text-primary">
+            <span className="h-5 w-5 rounded-full bg-primary text-white inline-flex items-center justify-center text-[11px]">
+              2
+            </span>
+            <span>2. Location & GPS</span>
+          </div>
+          <div className="flex-1 h-px bg-hairline mx-3" />
+          <div className="flex items-center gap-1.5 text-ink-faint">
+            <span className="h-5 w-5 rounded-full bg-surface border border-hairline inline-flex items-center justify-center text-[11px]">
+              3
+            </span>
+            <span>3. Entrance QR</span>
+          </div>
+        </div>
+
+        <Card variant="modal" className="w-full max-w-xl space-y-lg animate-fade-up">
           <div className="space-y-1.5">
             <Badge variant="pending">
               <MapPin className="h-3.5 w-3.5" />
@@ -108,7 +130,7 @@ export function SetupWizardPage() {
           </div>
 
           {error && (
-            <div className="p-sm rounded-xs bg-[#fdeceb] border border-[#f9c6c3] text-caption text-[#b3261e]">
+            <div className="p-sm rounded-md bg-[#fdeceb] border border-[#f9c6c3] text-caption text-[#b3261e]">
               {error}
             </div>
           )}
@@ -135,11 +157,16 @@ export function SetupWizardPage() {
               />
             </div>
 
-            <div className="p-md rounded-md bg-canvas-soft border border-hairline space-y-sm">
+            <div className="p-md rounded-lg bg-canvas-soft border border-hairline space-y-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-caption font-semibold text-ink">
-                  GPS Coordinates
-                </span>
+                <div className="flex items-center gap-2">
+                  <div className="h-7 w-7 rounded-md sticker-blue flex items-center justify-center">
+                    <MapPin className="h-3.5 w-3.5" />
+                  </div>
+                  <span className="text-caption font-semibold text-ink">
+                    GPS Coordinates
+                  </span>
+                </div>
                 <Button
                   type="button"
                   variant="utility"
@@ -210,6 +237,7 @@ export function SetupWizardPage() {
 
             <Button type="submit" variant="primary" className="w-full" disabled={saving}>
               {saving ? t('common.saving') : t('onboarding.completeSetupBtn')}
+              {!saving && <ArrowRight className="h-4 w-4" />}
             </Button>
           </form>
         </Card>
@@ -217,4 +245,3 @@ export function SetupWizardPage() {
     </div>
   );
 }
-

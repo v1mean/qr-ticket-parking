@@ -9,10 +9,10 @@ import {
   Car,
   ShieldCheck,
   CheckCircle2,
+  MapPin,
 } from 'lucide-react';
 import { downloadReceiptElementAsPdf } from '@/lib/pdf';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { VehicleType } from '@/types';
 
@@ -96,52 +96,78 @@ export function CustomerReceiptCard({ data }: { data: ReceiptDisplayData }) {
       : `${data.calculatedFee.toFixed(2)} ${currencyLabel}`;
 
   return (
-    <div className="space-y-md">
-      {/* Printable / Capturable Receipt Surface */}
-      <div ref={receiptRef}>
-        <Card variant="elevated" className="space-y-lg bg-surface">
-          {/* Receipt Header */}
-          <div className="flex items-center justify-between border-b border-hairline pb-md">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-white">
-                <QrCode className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-body-sm font-semibold text-ink">
-                  {data.businessName}
-                </p>
-                <p className="text-caption text-ink-muted">
-                  {isCompleted
-                    ? t('customer.receipt.completedTitle')
-                    : t('customer.receipt.title')}
-                </p>
-              </div>
+    <div className="space-y-md animate-fade-up">
+      {/* Printable / Capturable Boarding-Pass Style Digital Ticket */}
+      <div ref={receiptRef} className="rounded-xl overflow-hidden bg-surface border border-hairline shadow-elevated">
+        {/* Top Polarity-Flipped Header Band */}
+        <div
+          className={`px-lg py-md flex items-center justify-between gap-3 ${
+            isCompleted ? 'bg-notion-ink text-white' : 'bg-notion-hero text-white'
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-10 w-10 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center text-white shrink-0">
+              <QrCode className="h-5 w-5" />
             </div>
-
-            <Badge variant={isCompleted ? 'completed' : 'active'}>
-              {t(`common.status.${data.status}`)}
-            </Badge>
-          </div>
-
-          {/* 6-Digit Parking Code Hero Block */}
-          <div className="p-lg rounded-lg bg-canvas-soft border border-hairline text-center space-y-2">
-            <p className="text-eyebrow uppercase text-ink-muted tracking-wider">
-              {isCompleted
-                ? t('customer.receipt.originalCodeLabel')
-                : t('customer.receipt.parkingCodeLabel')}
-            </p>
-            <div className="text-heading-1 sm:text-display-2 font-mono tracking-[0.22em] text-ink select-all">
-              {data.parkingCode}
+            <div className="min-w-0">
+              <p className="text-body-sm font-bold text-white truncate">
+                {data.businessName}
+              </p>
+              <p className="text-[12px] text-white/80 truncate">
+                {isCompleted
+                  ? t('customer.receipt.completedTitle')
+                  : t('customer.receipt.title')}
+              </p>
             </div>
           </div>
 
-          {/* Session Metadata Rows (Page 5 Active vs Page 6 Completed) */}
+          <span
+            className={`inline-flex items-center gap-1.5 text-eyebrow rounded-full px-3 py-1 border shrink-0 ${
+              isCompleted
+                ? 'bg-white/15 text-white border-white/20'
+                : 'bg-[#1aae39]/25 text-white border-[#1aae39]/50'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                isCompleted ? 'bg-white/70' : 'bg-[#4ade80] animate-pulse'
+              }`}
+            />
+            {t(`common.status.${data.status}`)}
+          </span>
+        </div>
+
+        {/* 6-Digit Parking Code Hero Stub */}
+        <div className="px-lg py-xl bg-canvas-soft/60 text-center space-y-2 relative">
+          <p className="text-eyebrow uppercase text-ink-muted tracking-[0.14em]">
+            {isCompleted
+              ? t('customer.receipt.originalCodeLabel')
+              : t('customer.receipt.parkingCodeLabel')}
+          </p>
+          <div className="text-[44px] sm:text-[52px] font-bold font-mono tracking-[0.22em] text-primary leading-none select-all">
+            {data.parkingCode}
+          </div>
+          <p className="text-caption text-ink-muted inline-flex items-center justify-center gap-1.5 pt-1">
+            <MapPin className="h-3.5 w-3.5 text-primary" />
+            <span>{data.locationName}</span>
+          </p>
+        </div>
+
+        {/* Ticket Perforation Tear Line with Scalloped Notches */}
+        <div className="relative flex items-center">
+          <div className="h-5 w-5 rounded-full bg-canvas-soft border-r border-hairline -ml-2.5 shrink-0" />
+          <div className="flex-1 border-t-2 border-dashed border-hairline mx-1" />
+          <div className="h-5 w-5 rounded-full bg-canvas-soft border-l border-hairline -mr-2.5 shrink-0" />
+        </div>
+
+        {/* Session Metadata Rows (Page 5 Active vs Page 6 Completed) */}
+        <div className="px-lg py-md space-y-md bg-surface">
           <div className="divide-y divide-hairline text-body-sm">
             <div className="py-2.5 flex items-center justify-between gap-2">
               <span className="text-ink-muted">
                 {t('customer.receipt.businessLabel')}
               </span>
-              <span className="font-medium text-ink text-right">
+              <span className="font-semibold text-ink text-right">
                 {data.businessName}
               </span>
             </div>
@@ -159,11 +185,15 @@ export function CustomerReceiptCard({ data }: { data: ReceiptDisplayData }) {
               <span className="text-ink-muted">
                 {t('customer.receipt.vehicleLabel')}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-caption font-semibold ${
+                  data.vehicleType === 'motorcycle' ? 'sticker-teal' : 'sticker-blue'
+                }`}
+              >
                 {data.vehicleType === 'motorcycle' ? (
-                  <Bike className="h-4 w-4 text-accent-teal" />
+                  <Bike className="h-3.5 w-3.5" />
                 ) : (
-                  <Car className="h-4 w-4 text-primary" />
+                  <Car className="h-3.5 w-3.5" />
                 )}
                 {t(`common.vehicles.${data.vehicleType}`)}
               </span>
@@ -180,7 +210,7 @@ export function CustomerReceiptCard({ data }: { data: ReceiptDisplayData }) {
               <span className="text-ink-muted">
                 {t('customer.receipt.entryTimeLabel')}
               </span>
-              <span className="font-medium text-ink">{entryTimeFormatted}</span>
+              <span className="font-semibold text-ink font-mono">{entryTimeFormatted}</span>
             </div>
 
             {/* Completed Receipt Additional Fields (Section 6.1 Page 6) */}
@@ -197,7 +227,7 @@ export function CustomerReceiptCard({ data }: { data: ReceiptDisplayData }) {
                   <span className="text-ink-muted">
                     {t('customer.receipt.exitTimeLabel')}
                   </span>
-                  <span className="font-medium text-ink">{exitTimeFormatted}</span>
+                  <span className="font-semibold text-ink font-mono">{exitTimeFormatted}</span>
                 </div>
 
                 {durationMinutes !== null && (
@@ -215,7 +245,7 @@ export function CustomerReceiptCard({ data }: { data: ReceiptDisplayData }) {
                   <span className="text-ink-muted">
                     {t('customer.receipt.parkingFeeLabel')}
                   </span>
-                  <span className="font-semibold text-ink">{feeDisplay}</span>
+                  <span className="text-title font-bold text-ink">{feeDisplay}</span>
                 </div>
 
                 <div className="py-2.5 flex items-center justify-between gap-2">
@@ -248,17 +278,17 @@ export function CustomerReceiptCard({ data }: { data: ReceiptDisplayData }) {
 
           {/* Footer Verification Notice */}
           {isCompleted ? (
-            <div className="p-sm rounded-xs bg-[#eaf8ed] border border-[#c3ebd0] flex items-start gap-2 text-caption text-[#117a27]">
+            <div className="p-sm rounded-md bg-[#eaf8ed] border border-[#c3ebd0] flex items-start gap-2 text-caption text-[#117a27]">
               <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{t('customer.receipt.completedThankYou')}</span>
             </div>
           ) : (
-            <div className="p-sm rounded-xs bg-canvas-soft border border-hairline flex items-start gap-2 text-caption text-ink-secondary">
+            <div className="p-sm rounded-md bg-canvas-soft border border-hairline flex items-start gap-2 text-caption text-ink-secondary">
               <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
               <span>{t('customer.receipt.checkoutInstruction')}</span>
             </div>
           )}
-        </Card>
+        </div>
       </div>
 
       {/* Action Buttons */}

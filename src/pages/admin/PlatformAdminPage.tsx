@@ -196,26 +196,31 @@ export function PlatformAdminPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-container w-full mx-auto p-md sm:p-lg lg:p-xxl space-y-lg">
-        {/* Title & Refresh */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h1 className="text-heading-2 text-ink">{t('platformAdmin.title')}</h1>
-            <p className="text-body-sm text-ink-muted">
+      <main className="flex-1 max-w-container w-full mx-auto p-md sm:p-lg lg:p-xxl space-y-lg animate-fade-up">
+        {/* Polarity-Flipped Governance Hero Band */}
+        <Card variant="featured" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-eyebrow px-2.5 py-0.5 rounded-full bg-white/15 border border-white/15 text-white">
+              <ShieldCheck className="h-3.5 w-3.5 text-accent-sky" />
+              {t('common.roles.platform_admin')}
+            </span>
+            <h1 className="text-heading-2 text-white">{t('platformAdmin.title')}</h1>
+            <p className="text-body-sm text-white/80">
               {t('platformAdmin.subtitle')}
             </p>
           </div>
           <Button
             type="button"
-            variant="utility"
+            variant="secondary"
             size="sm"
             onClick={loadData}
             disabled={loading}
+            className="bg-white text-ink border-white hover:bg-canvas-soft self-start sm:self-center"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             {t('common.retry')}
           </Button>
-        </div>
+        </Card>
 
         {/* Privacy Boundary Banner (Section 6.3) */}
         <Card className="p-md bg-[#ebf5fe] border-[#b8dcff] flex items-start gap-3">
@@ -223,64 +228,74 @@ export function PlatformAdminPage() {
           <p className="text-body-sm text-ink">{t('platformAdmin.privacyNotice')}</p>
         </Card>
 
-        {/* 5 Platform KPI Cards (Section 6.3) */}
+        {/* 5 Platform KPI Cards with Notion Multi-Color Stickers */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
-          <Card className="p-md space-y-2">
-            <div className="flex items-center justify-between text-ink-muted">
-              <span className="text-caption font-medium">
+          <Card variant="interactive" className="p-md space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-caption font-medium text-ink-muted">
                 {t('platformAdmin.metrics.totalBusinesses')}
               </span>
-              <Building2 className="h-4 w-4 text-primary" />
+              <div className="h-9 w-9 rounded-md sticker-blue flex items-center justify-center shrink-0">
+                <Building2 className="h-4 w-4" />
+              </div>
             </div>
-            <p className="text-heading-2 text-ink">
+            <p className="text-heading-1 text-ink leading-none">
               {stats?.total_businesses ?? 0}
             </p>
           </Card>
 
-          <Card className="p-md space-y-2">
-            <div className="flex items-center justify-between text-ink-muted">
-              <span className="text-caption font-medium">
+          <Card variant="interactive" className="p-md space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-caption font-medium text-ink-muted">
                 {t('platformAdmin.metrics.activeBusinesses')}
               </span>
-              <CheckCircle2 className="h-4 w-4 text-accent-green" />
+              <div className="h-9 w-9 rounded-md sticker-green flex items-center justify-center shrink-0">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
             </div>
-            <p className="text-heading-2 text-ink">
+            <p className="text-heading-1 text-ink leading-none">
               {stats?.active_businesses ?? 0}
             </p>
           </Card>
 
-          <Card className="p-md space-y-2">
-            <div className="flex items-center justify-between text-ink-muted">
-              <span className="text-caption font-medium">
+          <Card variant="interactive" className="p-md space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-caption font-medium text-ink-muted">
                 {t('platformAdmin.metrics.suspendedBusinesses')}
               </span>
-              <Ban className="h-4 w-4 text-accent-red" />
+              <div className="h-9 w-9 rounded-md sticker-orange flex items-center justify-center shrink-0">
+                <Ban className="h-4 w-4" />
+              </div>
             </div>
-            <p className="text-heading-2 text-ink">
+            <p className="text-heading-1 text-ink leading-none">
               {stats?.suspended_businesses ?? 0}
             </p>
           </Card>
 
-          <Card className="p-md space-y-2">
-            <div className="flex items-center justify-between text-ink-muted">
-              <span className="text-caption font-medium">
+          <Card variant="interactive" className="p-md space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-caption font-medium text-ink-muted">
                 {t('platformAdmin.metrics.totalLocations')}
               </span>
-              <MapPin className="h-4 w-4 text-accent-teal" />
+              <div className="h-9 w-9 rounded-md sticker-teal flex items-center justify-center shrink-0">
+                <MapPin className="h-4 w-4" />
+              </div>
             </div>
-            <p className="text-heading-2 text-ink">
+            <p className="text-heading-1 text-ink leading-none">
               {stats?.total_locations ?? 0}
             </p>
           </Card>
 
-          <Card className="p-md space-y-2">
-            <div className="flex items-center justify-between text-ink-muted">
-              <span className="text-caption font-medium">
+          <Card variant="interactive" className="p-md space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-caption font-medium text-ink-muted">
                 {t('platformAdmin.metrics.totalSessions')}
               </span>
-              <CarFront className="h-4 w-4 text-primary" />
+              <div className="h-9 w-9 rounded-md sticker-purple flex items-center justify-center shrink-0">
+                <CarFront className="h-4 w-4" />
+              </div>
             </div>
-            <p className="text-heading-2 text-ink">
+            <p className="text-heading-1 text-ink leading-none">
               {stats?.total_sessions ?? 0}
             </p>
           </Card>

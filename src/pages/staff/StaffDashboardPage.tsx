@@ -9,6 +9,9 @@ import {
   BellRing,
   DollarSign,
   ExternalLink,
+  QrCode,
+  ArrowRight,
+  CheckCircle,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,7 +25,7 @@ import { Badge } from '@/components/ui/badge';
 
 export function StaffDashboardPage() {
   const { t } = useTranslation();
-  const { business } = useAuth();
+  const { business, role } = useAuth();
 
   const [summary, setSummary] = useState<StaffDashboardSummary>({
     currentlyParkedCount: 0,
@@ -87,23 +90,76 @@ export function StaffDashboardPage() {
   }, [business, loadDashboard]);
 
   return (
-    <div className="space-y-xl">
-      {/* Page Header */}
-      <div className="space-y-1">
-        <h1 className="text-heading-2 text-ink">{t('dashboardOverview.title')}</h1>
-        <p className="text-body-sm text-ink-muted">
-          {t('dashboardOverview.subtitle')}
-        </p>
-      </div>
+    <div className="space-y-xl animate-fade-up">
+      {/* DESIGN-notion.md Hero Band — Polarity-Flipped Workspace Header */}
+      <Card variant="featured" className="relative overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-lg">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/15 text-[12px] font-semibold text-white/95">
+              <span className="h-2 w-2 rounded-full bg-accent-green animate-pulse" />
+              <span>{business?.name || t('app.name')}</span>
+            </div>
+            <h1 className="text-heading-2 text-white">
+              {t('dashboardOverview.title')}
+            </h1>
+            <p className="text-body-sm text-white/80 max-w-xl">
+              {t('dashboardOverview.subtitle')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link to="/dashboard/requests">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="bg-white text-ink border-white hover:bg-canvas-soft"
+              >
+                <BellRing className="h-4 w-4 text-accent-orange" />
+                {t('nav.requests')}
+                {summary.pendingRequestsCount > 0 && (
+                  <span className="ml-1 px-1.5 py-0.2 rounded-full bg-accent-orange text-white text-[11px] font-bold">
+                    {summary.pendingRequestsCount}
+                  </span>
+                )}
+              </Button>
+            </Link>
+            <Link to="/dashboard/checkout">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="bg-white/12 text-white border-white/20 hover:bg-white/20"
+              >
+                <CheckCircle className="h-4 w-4 text-accent-sky" />
+                {t('nav.checkout')}
+              </Button>
+            </Link>
+            {role === 'owner' && (
+              <Link to="/dashboard/settings?tab=qr">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  className="bg-white/12 text-white border-white/20 hover:bg-white/20"
+                >
+                  <QrCode className="h-4 w-4 text-accent-purple" />
+                  QR
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </Card>
 
       {/* Pending Requests Realtime Alert Banner */}
       {summary.pendingRequestsCount > 0 && (
-        <div className="p-md rounded-lg bg-[#fff4eb] border border-[#f8d7bd] flex flex-wrap items-center justify-between gap-md">
+        <div className="p-md rounded-xl bg-[#fff4eb] border border-[#f8d7bd] shadow-soft flex flex-wrap items-center justify-between gap-md">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full bg-surface border border-[#f8d7bd] flex items-center justify-center text-accent-orange shrink-0">
-              <BellRing className="h-4 w-4 animate-bounce" />
+            <div className="h-10 w-10 rounded-lg sticker-orange flex items-center justify-center shrink-0">
+              <BellRing className="h-5 w-5 animate-bounce" />
             </div>
-            <p className="text-body-sm font-medium text-accent-orange-deep">
+            <p className="text-body-sm font-semibold text-accent-orange-deep">
               {t('dashboardOverview.pendingAlert', {
                 count: summary.pendingRequestsCount,
               })}
@@ -112,77 +168,108 @@ export function StaffDashboardPage() {
           <Link to="/dashboard/requests">
             <Button type="button" variant="primary" size="sm">
               {t('dashboardOverview.reviewQueueBtn')} ({summary.pendingRequestsCount})
+              <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </Link>
         </div>
       )}
 
-      {/* 5 Core KPI Metric Cards (Section 6.2 Page 1) */}
+      {/* 5 Core KPI Metric Cards with Notion Multi-Color Sticker Palette */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
-        <Card variant="elevated" className="space-y-2">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-eyebrow uppercase">
+        <Card variant="interactive" className="p-md space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-eyebrow uppercase text-ink-muted">
               {t('dashboardOverview.metrics.currentlyParked')}
             </span>
-            <Car className="h-4 w-4 text-primary" />
+            <div className="h-9 w-9 rounded-md sticker-blue flex items-center justify-center shrink-0">
+              <Car className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-heading-1 text-ink">{summary.currentlyParkedCount}</p>
+          <p className="text-heading-1 text-ink leading-none">
+            {summary.currentlyParkedCount}
+          </p>
         </Card>
 
-        <Card variant="default" className="space-y-2">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-eyebrow uppercase">
+        <Card variant="interactive" className="p-md space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-eyebrow uppercase text-ink-muted">
               {t('dashboardOverview.metrics.entriesToday')}
             </span>
-            <LogIn className="h-4 w-4 text-accent-green" />
+            <div className="h-9 w-9 rounded-md sticker-green flex items-center justify-center shrink-0">
+              <LogIn className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-heading-1 text-ink">{summary.entriesTodayCount}</p>
+          <p className="text-heading-1 text-ink leading-none">
+            {summary.entriesTodayCount}
+          </p>
         </Card>
 
-        <Card variant="default" className="space-y-2">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-eyebrow uppercase">
+        <Card variant="interactive" className="p-md space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-eyebrow uppercase text-ink-muted">
               {t('dashboardOverview.metrics.exitsToday')}
             </span>
-            <LogOut className="h-4 w-4 text-ink-secondary" />
+            <div className="h-9 w-9 rounded-md sticker-purple flex items-center justify-center shrink-0">
+              <LogOut className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-heading-1 text-ink">{summary.exitsTodayCount}</p>
+          <p className="text-heading-1 text-ink leading-none">
+            {summary.exitsTodayCount}
+          </p>
         </Card>
 
-        <Card variant="default" className="space-y-2">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-eyebrow uppercase">
+        <Card variant="interactive" className="p-md space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-eyebrow uppercase text-ink-muted">
               {t('dashboardOverview.metrics.pendingRequests')}
             </span>
-            <BellRing className="h-4 w-4 text-accent-orange" />
+            <div className="h-9 w-9 rounded-md sticker-orange flex items-center justify-center shrink-0">
+              <BellRing className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-heading-1 text-ink">{summary.pendingRequestsCount}</p>
+          <p className="text-heading-1 text-ink leading-none">
+            {summary.pendingRequestsCount}
+          </p>
         </Card>
 
-        <Card variant="default" className="space-y-2">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-eyebrow uppercase">
+        <Card variant="interactive" className="p-md space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-eyebrow uppercase text-ink-muted">
               {t('dashboardOverview.metrics.todayRevenue')}
             </span>
-            <DollarSign className="h-4 w-4 text-accent-teal" />
+            <div className="h-9 w-9 rounded-md sticker-teal flex items-center justify-center shrink-0">
+              <DollarSign className="h-4 w-4" />
+            </div>
           </div>
-          <p className="text-heading-1 text-ink">
+          <p className="text-heading-1 text-ink leading-none">
             ${summary.todayRevenueUsd.toFixed(2)}
           </p>
         </Card>
       </div>
 
       {/* Recent Parking Activity Table — DESIGN-notion.md ex-data-table-cell */}
-      <Card variant="default" className="p-0 overflow-hidden">
-        <div className="p-lg border-b border-hairline flex items-center justify-between">
+      <Card variant="elevated" className="p-0 overflow-hidden">
+        <div className="p-lg border-b border-hairline flex items-center justify-between bg-surface">
           <h2 className="text-heading-3 text-ink">
             {t('dashboardOverview.recentActivityTitle')}
           </h2>
+          <Link
+            to="/dashboard/history"
+            className="text-caption font-semibold text-primary hover:underline inline-flex items-center gap-1"
+          >
+            {t('nav.history')}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
         {summary.recentSessions.length === 0 ? (
-          <div className="p-xxl text-center text-body-sm text-ink-muted">
-            {t('dashboardOverview.noRecentActivity')}
+          <div className="p-xxl text-center space-y-sm bg-canvas-soft/40">
+            <div className="mx-auto h-11 w-11 rounded-xl sticker-blue flex items-center justify-center">
+              <Car className="h-5 w-5" />
+            </div>
+            <p className="text-body-sm text-ink-muted">
+              {t('dashboardOverview.noRecentActivity')}
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -211,18 +298,33 @@ export function StaffDashboardPage() {
               </thead>
               <tbody className="divide-y divide-hairline text-body-sm">
                 {summary.recentSessions.map((session) => (
-                  <tr key={session.id} className="bg-surface">
-                    <td className="py-sm px-md font-mono font-semibold text-ink tracking-wider">
-                      {session.parking_code}
+                  <tr
+                    key={session.id}
+                    className="bg-surface hover:bg-canvas-soft/60 transition-colors"
+                  >
+                    <td className="py-sm px-md">
+                      <span className="inline-flex px-2.5 py-0.5 rounded-md bg-canvas-soft border border-hairline font-mono font-bold text-ink tracking-widest">
+                        {session.parking_code}
+                      </span>
                     </td>
                     <td className="py-sm px-md">
-                      <span className="inline-flex items-center gap-1.5">
-                        {session.vehicle_type === 'motorcycle' ? (
-                          <Bike className="h-4 w-4 text-accent-teal" />
-                        ) : (
-                          <Car className="h-4 w-4 text-primary" />
-                        )}
-                        {t(`common.vehicles.${session.vehicle_type}`)}
+                      <span className="inline-flex items-center gap-2">
+                        <span
+                          className={`h-7 w-7 rounded-md inline-flex items-center justify-center ${
+                            session.vehicle_type === 'motorcycle'
+                              ? 'sticker-teal'
+                              : 'sticker-blue'
+                          }`}
+                        >
+                          {session.vehicle_type === 'motorcycle' ? (
+                            <Bike className="h-3.5 w-3.5" />
+                          ) : (
+                            <Car className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                        <span className="font-medium text-ink">
+                          {t(`common.vehicles.${session.vehicle_type}`)}
+                        </span>
                       </span>
                     </td>
                     <td className="py-sm px-md text-ink-secondary">
@@ -262,4 +364,3 @@ export function StaffDashboardPage() {
     </div>
   );
 }
-

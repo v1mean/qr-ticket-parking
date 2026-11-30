@@ -208,9 +208,9 @@ export function CheckinRequestsPage() {
 
       {/* Pending Request Queue List */}
       {requests.length === 0 ? (
-        <Card variant="soft" className="text-center max-w-xl mx-auto py-xxl space-y-sm">
-          <div className="mx-auto h-10 w-10 rounded-full bg-surface border border-hairline flex items-center justify-center text-ink-muted">
-            <BellRing className="h-5 w-5" />
+        <Card variant="soft" className="text-center max-w-xl mx-auto py-xxl space-y-sm shadow-soft">
+          <div className="mx-auto h-12 w-12 rounded-xl sticker-blue flex items-center justify-center">
+            <BellRing className="h-6 w-6" />
           </div>
           <h2 className="text-heading-3 text-ink">
             {t('requestsQueue.emptyTitle')}
@@ -224,15 +224,25 @@ export function CheckinRequestsPage() {
           {requests.map((req) => {
             const isProcessing = processingId === req.id;
             return (
-              <Card key={req.id} variant="elevated" className="space-y-md">
+              <Card
+                key={req.id}
+                variant="interactive"
+                className="space-y-md border-l-4 border-l-accent-orange"
+              >
                 {/* Top Row: Vehicle Badge & Request ID */}
                 <div className="flex items-center justify-between border-b border-hairline pb-sm">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-10 w-10 rounded-lg bg-canvas-soft border border-hairline flex items-center justify-center">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`h-11 w-11 rounded-lg flex items-center justify-center ${
+                        req.vehicle_type === 'motorcycle'
+                          ? 'sticker-teal'
+                          : 'sticker-blue'
+                      }`}
+                    >
                       {req.vehicle_type === 'motorcycle' ? (
-                        <Bike className="h-5 w-5 text-accent-teal" />
+                        <Bike className="h-5 w-5" />
                       ) : (
-                        <Car className="h-5 w-5 text-primary" />
+                        <Car className="h-5 w-5" />
                       )}
                     </div>
                     <div>

@@ -296,15 +296,15 @@ export function CustomerCheckinPage() {
   const carRate = qrInfo?.rates?.find((r) => r.vehicle_type === 'car');
 
   return (
-    <div className="min-h-screen bg-canvas-soft text-ink flex flex-col">
+    <div className="min-h-screen bg-notion-dots text-ink flex flex-col">
       {/* Sticky Mobile-First Top Bar */}
-      <header className="sticky top-0 z-30 bg-canvas border-b border-hairline px-md py-sm">
+      <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-hairline px-md py-sm">
         <div className="max-w-lg mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center text-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,117,222,0.28)]">
               <QrCode className="h-4 w-4" />
             </div>
-            <span className="text-body-md font-semibold text-ink truncate">
+            <span className="text-body-md font-bold text-ink truncate">
               {qrInfo?.business_name || t('app.name')}
             </span>
           </div>
@@ -340,29 +340,53 @@ export function CustomerCheckinPage() {
             </p>
           </Card>
         ) : (
-          <div className="space-y-md">
-            {/* Step Progress Eyebrow */}
-            <div className="flex items-center justify-between">
-              <Badge variant="default">{t(`customer.steps.${step}`)}</Badge>
-              <span className="text-caption text-ink-muted truncate max-w-[200px]">
-                {qrInfo.location_name}
-              </span>
+          <div className="space-y-md animate-fade-up">
+            {/* Step Progress Eyebrow + 4-Segment Progress Bar */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Badge variant="default">{t(`customer.steps.${step}`)}</Badge>
+                <span className="text-caption font-medium text-ink-muted truncate max-w-[200px]">
+                  {qrInfo.location_name}
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {(['welcome', 'location', 'vehicle', 'waiting'] as const).map(
+                  (s, idx) => {
+                    const order = {
+                      welcome: 0,
+                      location: 1,
+                      vehicle: 2,
+                      waiting: 3,
+                      receipt: 4,
+                    };
+                    const active = order[step] >= idx;
+                    return (
+                      <div
+                        key={s}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          active ? 'bg-primary' : 'bg-hairline'
+                        }`}
+                      />
+                    );
+                  }
+                )}
+              </div>
             </div>
 
             {/* ============================================================
                 PAGE 1: PARKING WELCOME
                ============================================================ */}
             {step === 'welcome' && (
-              <Card variant="elevated" className="space-y-lg">
+              <Card variant="modal" className="space-y-lg">
                 <div className="space-y-2">
-                  <p className="text-eyebrow uppercase text-primary">
+                  <p className="text-eyebrow uppercase text-primary tracking-wider">
                     {t('customer.welcome.welcomeTo')}
                   </p>
                   <h1 className="text-heading-2 text-ink">
                     {qrInfo.business_name}
                   </h1>
                   <div className="flex items-center gap-1.5 text-caption text-ink-muted">
-                    <MapPin className="h-4 w-4 text-ink-faint shrink-0" />
+                    <MapPin className="h-4 w-4 text-primary shrink-0" />
                     <span>
                       {qrInfo.location_name} — {qrInfo.location_address}
                     </span>
@@ -373,14 +397,14 @@ export function CustomerCheckinPage() {
                   {t('customer.welcome.subtitle')}
                 </p>
 
-                {/* 3 Simple Instructions */}
+                {/* 3 Simple Instructions with Notion Multi-Color Stickers */}
                 <div className="space-y-2.5">
-                  <div className="p-sm rounded-md bg-canvas-soft border border-hairline flex items-start gap-3">
-                    <div className="h-7 w-7 rounded-full bg-surface border border-hairline flex items-center justify-center text-primary shrink-0 mt-0.5">
-                      <Navigation className="h-3.5 w-3.5" />
+                  <div className="p-sm rounded-lg bg-canvas-soft border border-hairline flex items-start gap-3">
+                    <div className="h-8 w-8 rounded-md sticker-blue flex items-center justify-center shrink-0 mt-0.5">
+                      <Navigation className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-body-sm font-medium text-ink">
+                      <p className="text-body-sm font-semibold text-ink">
                         {t('customer.welcome.step1Title')}
                       </p>
                       <p className="text-caption text-ink-muted">
@@ -389,12 +413,12 @@ export function CustomerCheckinPage() {
                     </div>
                   </div>
 
-                  <div className="p-sm rounded-md bg-canvas-soft border border-hairline flex items-start gap-3">
-                    <div className="h-7 w-7 rounded-full bg-surface border border-hairline flex items-center justify-center text-accent-teal shrink-0 mt-0.5">
-                      <Bike className="h-3.5 w-3.5" />
+                  <div className="p-sm rounded-lg bg-canvas-soft border border-hairline flex items-start gap-3">
+                    <div className="h-8 w-8 rounded-md sticker-teal flex items-center justify-center shrink-0 mt-0.5">
+                      <Bike className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-body-sm font-medium text-ink">
+                      <p className="text-body-sm font-semibold text-ink">
                         {t('customer.welcome.step2Title')}
                       </p>
                       <p className="text-caption text-ink-muted">
@@ -403,12 +427,12 @@ export function CustomerCheckinPage() {
                     </div>
                   </div>
 
-                  <div className="p-sm rounded-md bg-canvas-soft border border-hairline flex items-start gap-3">
-                    <div className="h-7 w-7 rounded-full bg-surface border border-hairline flex items-center justify-center text-accent-green shrink-0 mt-0.5">
-                      <ShieldCheck className="h-3.5 w-3.5" />
+                  <div className="p-sm rounded-lg bg-canvas-soft border border-hairline flex items-start gap-3">
+                    <div className="h-8 w-8 rounded-md sticker-green flex items-center justify-center shrink-0 mt-0.5">
+                      <ShieldCheck className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-body-sm font-medium text-ink">
+                      <p className="text-body-sm font-semibold text-ink">
                         {t('customer.welcome.step3Title')}
                       </p>
                       <p className="text-caption text-ink-muted">

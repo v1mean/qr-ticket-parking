@@ -23,6 +23,8 @@
     font-feature-settings: 'lnum' 1, 'locl' 1;
     background-color: var(--color-canvas-soft);
     color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
@@ -32,3 +34,75 @@
   }
 }
 
+@layer utilities {
+  /* Subtle warm Notion dot-paper canvas */
+  .bg-notion-dots {
+    background-color: #f6f5f4;
+    background-image: radial-gradient(#dbd8d3 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* DESIGN-notion.md hero-band: secondary #213183 with refined sky-blue radial highlight */
+  .bg-notion-hero {
+    background-color: #213183;
+    background-image:
+      radial-gradient(circle at 85% 15%, rgba(98, 174, 240, 0.28) 0%, transparent 50%),
+      radial-gradient(circle at 12% 90%, rgba(214, 182, 246, 0.16) 0%, transparent 45%),
+      linear-gradient(135deg, #213183 0%, #192567 100%);
+  }
+
+  /* DESIGN-notion.md ex-pricing-tier-featured: polarity-flipped deep charcoal ink surface */
+  .bg-notion-ink {
+    background-color: #191918;
+    background-image:
+      radial-gradient(circle at 90% 10%, rgba(0, 117, 222, 0.25) 0%, transparent 48%),
+      linear-gradient(180deg, #1f1f1d 0%, #141413 100%);
+  }
+
+  /* Notion multi-color sticker icon containers */
+  .sticker-blue {
+    background-color: #e8f3fe;
+    color: #0075de;
+    border: 1px solid #cce4fc;
+  }
+  .sticker-teal {
+    background-color: #e6f6f5;
+    color: #1f807d;
+    border: 1px solid #c2eae7;
+  }
+  .sticker-green {
+    background-color: #eaf8ed;
+    color: #138a2c;
+    border: 1px solid #c5eccd;
+  }
+  .sticker-orange {
+    background-color: #fff3ea;
+    color: #dd5b00;
+    border: 1px solid #fcd8be;
+  }
+  .sticker-purple {
+    background-color: #f4ecfe;
+    color: #5b2d90;
+    border: 1px solid #e1cdfb;
+  }
+  .sticker-pink {
+    background-color: #ffedf8;
+    color: #c7288b;
+    border: 1px solid #fccce9;
+  }
+
+  .animate-fade-up {
+    animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

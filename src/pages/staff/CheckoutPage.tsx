@@ -214,7 +214,7 @@ export function CheckoutPage() {
       </div>
 
       {/* Mode Switcher: 6-Digit Code Lookup vs Lost Ticket Recovery */}
-      <div className="flex flex-wrap gap-2 border-b border-hairline pb-sm">
+      <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-lg bg-surface border border-hairline shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <button
           type="button"
           onClick={() => {
@@ -222,10 +222,10 @@ export function CheckoutPage() {
             setSelectedItem(null);
           }}
           className={cn(
-            'inline-flex items-center gap-2 px-md py-2 rounded-md text-body-sm font-medium transition-colors',
+            'inline-flex items-center gap-2 px-md py-2 rounded-md text-body-sm font-semibold transition-all duration-150',
             mode === 'code'
-              ? 'bg-primary text-white'
-              : 'bg-surface text-ink-secondary border border-hairline hover:bg-canvas-soft'
+              ? 'bg-primary text-white shadow-sm'
+              : 'text-ink-secondary hover:bg-canvas-soft hover:text-ink'
           )}
         >
           <KeyRound className="h-4 w-4" />
@@ -239,10 +239,10 @@ export function CheckoutPage() {
             setSelectedItem(null);
           }}
           className={cn(
-            'inline-flex items-center gap-2 px-md py-2 rounded-md text-body-sm font-medium transition-colors',
+            'inline-flex items-center gap-2 px-md py-2 rounded-md text-body-sm font-semibold transition-all duration-150',
             mode === 'recovery'
-              ? 'bg-primary text-white'
-              : 'bg-surface text-ink-secondary border border-hairline hover:bg-canvas-soft'
+              ? 'bg-primary text-white shadow-sm'
+              : 'text-ink-secondary hover:bg-canvas-soft hover:text-ink'
           )}
         >
           <LifeBuoy className="h-4 w-4" />
