@@ -25,8 +25,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const { signIn, signInPreviewAs, isPreviewMode } = useAuth();
 
-  const [email, setEmail] = useState('owner@centralparking.kh');
-  const [password, setPassword] = useState('••••••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,17 +58,17 @@ export function LoginPage() {
   return (
     <div className="min-h-screen bg-notion-dots text-ink flex flex-col">
       {/* Top Bar */}
-      <header className="bg-canvas/90 backdrop-blur-md border-b border-hairline px-md py-sm sticky top-0 z-20">
-        <div className="max-w-container mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-md bg-primary flex items-center justify-center text-white shadow-[0_2px_6px_rgba(0,117,222,0.28)]">
-              <QrCode className="h-5 w-5" />
+      <header className="bg-canvas/95 backdrop-blur-md border-b border-hairline px-md py-2.5 pt-safe sticky top-0 z-20">
+        <div className="max-w-container mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-md bg-primary flex items-center justify-center text-white shrink-0 shadow-[0_2px_6px_rgba(0,117,222,0.28)]">
+              <QrCode className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <span className="text-title font-bold text-ink tracking-tight block leading-none">
+            <div className="min-w-0">
+              <span className="text-body-md sm:text-title font-bold text-ink tracking-tight block leading-tight truncate">
                 {t('app.name')}
               </span>
-              <span className="text-[11px] font-medium text-ink-muted">
+              <span className="hidden sm:block text-[11px] font-medium text-ink-muted truncate">
                 {t('app.tagline')}
               </span>
             </div>
@@ -77,8 +77,8 @@ export function LoginPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-md sm:p-lg">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-center animate-fade-up">
+      <main className="flex-1 flex items-start sm:items-center justify-center px-sm py-md sm:p-lg pb-safe">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-lg lg:gap-xl items-center animate-fade-up">
           {/* Left Editorial Showcase (DESIGN-notion.md hero-band + multi-color sticker palette) */}
           <div className="hidden lg:flex lg:col-span-6 flex-col space-y-lg pr-4">
             <div className="space-y-sm">
@@ -179,14 +179,21 @@ export function LoginPage() {
 
           {/* Right Form Card */}
           <div className="lg:col-span-6 flex justify-center">
-            <Card variant="modal" className="w-full max-w-md space-y-lg">
-              <div className="space-y-1.5">
-                <Badge variant="default" className="mb-1 lg:hidden">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {t('app.freeBadge')}
+            <Card
+              variant="modal"
+              className="w-full max-w-md p-md sm:p-lg space-y-md sm:space-y-lg"
+            >
+              <div className="space-y-1">
+                <Badge variant="default" className="mb-1 lg:hidden text-[11px] py-0.5">
+                  <ShieldCheck className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{t('app.freeBadge')}</span>
                 </Badge>
-                <h1 className="text-heading-2 text-ink">{t('auth.loginTitle')}</h1>
-                <p className="text-body-sm text-ink-muted">{t('auth.loginSubtitle')}</p>
+                <h1 className="text-[20px] font-bold leading-snug sm:text-heading-2 text-ink">
+                  {t('auth.loginTitle')}
+                </h1>
+                <p className="text-caption sm:text-body-sm text-ink-muted">
+                  {t('auth.loginSubtitle')}
+                </p>
               </div>
 
               {error && (
@@ -195,12 +202,13 @@ export function LoginPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-md">
+              <form onSubmit={handleSubmit} className="space-y-sm sm:space-y-md">
                 <div>
                   <Label htmlFor="email">{t('auth.emailLabel')}</Label>
                   <Input
                     id="email"
                     type="email"
+                    autoComplete="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -213,6 +221,7 @@ export function LoginPage() {
                   <Input
                     id="password"
                     type="password"
+                    autoComplete="current-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -220,7 +229,7 @@ export function LoginPage() {
                   />
                 </div>
 
-                <Button type="submit" variant="primary" className="w-full" disabled={loading}>
+                <Button type="submit" variant="primary" className="w-full min-h-[44px]" disabled={loading}>
                   {loading ? t('auth.signingIn') : t('auth.signInButton')}
                   {!loading && <ArrowRight className="h-4 w-4" />}
                 </Button>
